@@ -302,8 +302,12 @@ flanger), the limiter that holds a feedback loop (`env::LoopLimiter`,
 shared by the echo and the flanger), the free or tempo-synced LFO rate
 (`tempo::lfo_rate`), a lamp lighting a photocell (`modulation::Lamp`:
 two lags, the filament's and the cell's), the state variable filter
-swept every sample (`filter::swept`) and a critically damped glide for
-stepped controls (`smooth::Glide`).
+swept every sample (`filter::swept`), a critically damped glide for
+stepped controls (`smooth::Glide`), a rotor whose speed follows its
+target with separate time constants up and down (`modulation::Rotor`),
+the fourth-order Linkwitz-Riley crossover (`filter::crossover`) and a
+one-pole low pass whose corner moves every sample
+(`OnePole::set_warped`).
 
 OR Chorus sweeps a 7 ms delay by up to 3 ms either side with a
 triangle LFO, read through the Hermite interpolator. Its BBD voicing is
@@ -427,6 +431,76 @@ a decibel at 6 kHz), as on the chips. Both voicings always run, so a
 mode change crossfades in 10 ms; the LFO glides between triangle and
 sine in 50 ms.
 
+OR Rotary is the two-rotor organ cabinet (the 122 and its kin), mono
+in and stereo out. The input first goes through the cabinet's tube
+amplifier: `tanh(g·u + b) − tanh(b)` with a bias `b = 0.25`, so it
+breaks up asymmetrically, run at twice the rate through one steep
+half-band stage with first-order antiderivative anti-aliasing. The
+make-up gain keeps a signal at 0.2 at its own level whatever the gain
+(−6 to +30 dB), so the drive changes the grit, not the level: on
+sustained partials the level moves by 0.4 dB from 0 to 100 %. A
+fourth-order Linkwitz-Riley crossover at 800 Hz (the 122's) splits the
+signal; its bands sum flat within 0.01 dB.
+
+Each rotor is a moving source, after Smith, Serafin, Abel and Berners
+("Doppler Simulation and the Leslie", DAFx 2002): its band is written
+into a delay line and read, for each microphone, at the distance from
+the rotor's mouth to that microphone over the speed of sound (343 m/s),
+less the shortest such distance. The Doppler shift is not modelled, it
+follows from the geometry. The horn's mouth turns 19.2 cm from the axis
+and the drum's 22 cm (setBfree's figures for the 122). The microphones
+are 45 cm (close, at the louvres) to 1.8 m from the axis. The horn beams
+as Smith et al. measured: its level goes from 1 pointing at a
+microphone to 0.2 pointing away as the square of `(1 + cos α)/2`, and a
+one-pole low pass on each path closes from 16 kHz to 2.5 kHz with it
+(the highs fall faster away from the axis). The drum's level goes from
+1 to 0.3 linearly and it keeps its treble. The level also falls with
+the distance, softened by the 15 cm width of a mouth, so close miking
+is choppier than room miking without the near side blowing up. The
+cabinet's walls are mirror images (the back wall 24 cm behind the axis,
+the sides 36 cm on either side, reflecting 50 and 35 %), each another
+moving source with its own delay and Doppler shift; Cabinet mixes them
+in. The horn is heard by two microphones `spread` degrees apart and
+the drum by one in front, sent to both sides. The mean square of the
+direct sound and of the reflections over a turn is tabulated against
+the mic distance when the plugin starts, so the level stays within
+0.4 dB at any distance, spread, cabinet setting and speed.
+
+With a 3 or 6 kHz tone, the reflections off and the microphones far,
+the measured frequency swings within 1.7 % of the closed form: the
+Doppler shift of the path's rate of change, `f·(1 − ω·dL/dθ / c)` (±2.4 %
+at 6.67 Hz), plus the turning phase of the beam's low pass. The swing
+repeats at the rotor's speed within 0.1 %.
+
+The rotors (`modulation::Rotor`) follow their target speed with a
+first-order lag. Herrera, Hanson and Abel ("Discrete Time Emulation of
+the Leslie Speaker", AES 127th Convention, 2009) model it this way; the
+figures their model gives, as used by setBfree, are a horn speeding up
+in 0.161 s and slowing down in 0.321 s, a drum in 4.127 s and 1.371 s.
+Adam Sampson measured a 122XB taking 0.9 s and 1.0 s for the horn to
+change speed (up and down) and 5.5 s and 4.8 s for the drum, so a time
+constant of about a quarter to a third of that. The defaults sit
+between the two: horn 0.22 s up and 0.33 s down, drum 2.7 s up and
+1.5 s down; Inertia scales them (about 70 % is the 122XB, about 150 %
+Herrera's model). The speeds are the 122's as the HammondWiki gives
+them: horn 48 and 400 rpm (0.8 and 6.67 Hz), drum 40 and 342 rpm
+(Sampson's 122XB: 46 and 405, 38 and 395), so the drum turns at 83 % of the horn in chorale
+and 85.5 % in tremolo. The measured speeds after a ramp match the
+targets within 1e-4 Hz, and the 63 % points land at the time constants
+within 1 % at 50, 100 and 200 % inertia. The brake sets both targets to
+zero; near the target the speed changes by at least 0.1 Hz per second,
+so a braked rotor comes to rest instead of creeping. Both rotors start
+72° away from the front, near their mean level, so a cabinet loaded
+with the brake on is neither at its loudest nor at its dullest.
+
+Fast and Brake are `lv2:toggled` ports, which OpenRig offers for its
+footswitches. The view is the closest the vocabulary has: an LFO view
+with the horn's angle as `LfoPhase` and a `ModulationCycle` stream of
+the horn's beam at each microphone over a turn, the angle as its
+position. A rotor view (horn and drum speeds and their ramps) and a
+footswitch role for a toggle like Fast would describe it better; the
+`horn_speed` and `drum_speed` meters are there for it.
+
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
 `openrig:curve` statements are generated from it, so the curve a host
@@ -493,7 +567,8 @@ both paths give the same per-lane results.
 ## Two families: basic and signature
 
 The basic plugins (Echo, Plate, Spring, Hall, Shimmer, Swell, EQ, Drive,
-Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger, Envelope Filter) are
+Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger, Envelope Filter,
+Rotary) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

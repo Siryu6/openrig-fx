@@ -1,0 +1,20 @@
+# Port lock of https://openrig.eu/plugins/rotary: append only, never edit a line
+0 in audio-in
+1 out_l audio-out
+2 out_r audio-out
+3 fast control-in
+4 brake control-in
+5 drive control-in
+6 balance control-in
+7 spread control-in
+8 distance control-in
+9 cabinet control-in
+10 slow_rate control-in
+11 fast_rate control-in
+12 inertia control-in
+13 output control-in
+14 enabled enabled
+15 lfo_phase control-out
+16 horn_speed control-out
+17 drum_speed control-out
+18 cycle atom-out

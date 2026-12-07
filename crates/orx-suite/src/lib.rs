@@ -164,6 +164,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-envelope"],
         plugins: &[Entry::of::<orx_envelope::EnvelopeFilter>()],
     },
+    BundleDef {
+        name: "or-rotary",
+        package: "orx-rotary-lv2",
+        lib: "or_rotary",
+        tests: &["orx-rotary"],
+        plugins: &[Entry::of::<orx_rotary::Rotary>()],
+    },
 ];
 
 /// Every plugin of the suite

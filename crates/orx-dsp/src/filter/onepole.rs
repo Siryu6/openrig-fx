@@ -27,6 +27,15 @@ impl OnePole {
         self.gain = (g / (1.0 + g)) as f32;
     }
 
+    /// Corner from a warped frequency `g = tan(π·f/fs)` (see
+    /// [`super::allpass::warp`]), for a corner that moves every sample
+    /// (the state is the integrator's, so it moves without a click)
+    #[inline]
+    pub fn set_warped(&mut self, g: f32) {
+        let g = if g > 0.0 { g } else { 0.0 };
+        self.gain = g / (1.0 + g);
+    }
+
     pub fn reset(&mut self) {
         self.state = 0.0;
     }
@@ -99,6 +108,19 @@ mod tests {
             }
         }
         assert!((peak - core::f32::consts::FRAC_1_SQRT_2).abs() < 2e-3, "{peak}");
+    }
+
+    #[test]
+    fn warped_corner_is_the_designed_one() {
+        let fs = 48_000.0;
+        let mut a = OnePole::new(fs, 2500.0);
+        let mut b = OnePole::default();
+        b.set_warped(super::super::allpass::warp((2500.0 / fs) as f32));
+        for n in 0..4800 {
+            let x = ((n * 7919) % 101) as f32 / 50.0 - 1.0;
+            let (ya, yb) = (a.lowpass(x), b.lowpass(x));
+            assert!((ya - yb).abs() < 1e-5, "{n}: {ya} {yb}");
+        }
     }
 
     #[test]
