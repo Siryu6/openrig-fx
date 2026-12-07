@@ -52,8 +52,8 @@ plugins and as JACK standalone programs. They are the in-house effects of
 
   ```sh
   sha256sum -c --ignore-missing SHA256SUMS
-  tar xf openrig-fx-0.2.0-x86_64.tar.gz
-  cp -r openrig-fx-0.2.0-x86_64/*.lv2 ~/.lv2/
+  tar xf openrig-fx-0.3.0-x86_64.tar.gz
+  cp -r openrig-fx-0.3.0-x86_64/*.lv2 ~/.lv2/
   ```
 
 The x86_64 build runs on any 64-bit PC and picks AVX2 code at run time
