@@ -395,3 +395,66 @@ fn trails_stop_at_the_limit() {
     let last = out.iter().rposition(|y| *y != 0.0);
     assert!(last.is_some_and(|i| (1000..1000 + 80 + 80 + 64).contains(&i)), "{last:?}");
 }
+
+/// Delay set by a parameter, taken at the start of each run: its latency
+/// changes while it plays (as a flanger switching to thru-zero)
+struct Lookahead {
+    line: DelayLine,
+    delay: usize,
+}
+
+const LOOKAHEAD: PluginInfo = PluginInfo {
+    uri: "https://openrig.eu/plugins/test-lookahead",
+    name: "Test lookahead",
+    ports: &[
+        Port::audio_in("in", "In"),
+        Port::audio_out("out", "Out"),
+        Port::param("delay", "Delay", Param::int(0, 0, 64)),
+        Port::latency(),
+    ],
+    ..INFO
+};
+
+impl Plugin for Lookahead {
+    const INFO: &'static PluginInfo = &LOOKAHEAD;
+
+    fn new(_config: &Config) -> Self {
+        Self { line: DelayLine::new(64), delay: 0 }
+    }
+
+    fn reset(&mut self) {
+        self.line.reset();
+    }
+
+    fn process(&mut self, ctx: &mut Context<'_>) {
+        self.delay = ctx.params.int(2) as usize;
+        let (input, output) = (ctx.inputs[0], &mut ctx.outputs[0]);
+        for (o, x) in output.iter_mut().zip(input) {
+            self.line.write(*x);
+            *o = self.line.read(self.delay);
+        }
+    }
+
+    fn latency(&self) -> u32 {
+        self.delay as u32
+    }
+
+    fn max_latency(_config: &Config) -> u32 {
+        64
+    }
+}
+
+#[test]
+fn latency_is_reported_from_the_run_that_changes_it() {
+    // The host compensates the other paths from what the port says after
+    // each run: a port one run behind would leave them a period apart
+    let mut r = Runner::<Lookahead>::new(Config { sample_rate: 48_000.0, max_block: 64 });
+    r.activate();
+    let input = ramp(64);
+    let mut out = vec![0.0; 64];
+    for delay in [0, 40, 40, 12, 0] {
+        r.set_param(2, delay as f32);
+        r.process(64, &[&input], &mut [&mut out], &mut NoStreams);
+        assert_eq!(r.meter(3), delay as f32);
+    }
+}
