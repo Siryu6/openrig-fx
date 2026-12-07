@@ -1,0 +1,20 @@
+# Port lock of https://openrig.eu/plugins/hall: append only, never edit a line
+0 in_l audio-in
+1 in_r audio-in
+2 out_l audio-out
+3 out_r audio-out
+4 mode control-in
+5 size control-in
+6 predelay control-in
+7 decay control-in
+8 low_decay control-in
+9 high_decay control-in
+10 crossover_low control-in
+11 crossover_high control-in
+12 early control-in
+13 modulation control-in
+14 low_cut control-in
+15 high_cut control-in
+16 mix control-in
+17 freeze control-in
+18 enabled enabled

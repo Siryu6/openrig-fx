@@ -14,6 +14,7 @@ orx-tremolo.workspace = true
 orx-echo.workspace = true
 orx-plate.workspace = true
 orx-spring.workspace = true
+orx-hall.workspace = true
 orx-eq.workspace = true
 orx-drive.workspace = true
 orx-gate.workspace = true
