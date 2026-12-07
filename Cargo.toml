@@ -14,6 +14,8 @@ members = [
     "plugins/echo/lv2",
     "plugins/plate",
     "plugins/plate/lv2",
+    "plugins/spring",
+    "plugins/spring/lv2",
     "plugins/eq",
     "plugins/eq/lv2",
     "plugins/drive",
@@ -54,6 +56,7 @@ orx-suite = { path = "crates/orx-suite" }
 orx-tremolo = { path = "plugins/tremolo" }
 orx-echo = { path = "plugins/echo" }
 orx-plate = { path = "plugins/plate" }
+orx-spring = { path = "plugins/spring" }
 orx-eq = { path = "plugins/eq" }
 orx-drive = { path = "plugins/drive" }
 orx-gate = { path = "plugins/gate" }

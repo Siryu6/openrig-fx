@@ -293,6 +293,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-spring"
+version = "0.1.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-spring-lv2"
+version = "0.1.0"
+dependencies = [
+ "orx-lv2",
+ "orx-spring",
+]
+
+[[package]]
 name = "orx-standalone"
 version = "0.1.0"
 dependencies = [
@@ -315,6 +333,7 @@ dependencies = [
  "orx-plate",
  "orx-plugin",
  "orx-splinter",
+ "orx-spring",
  "orx-tremolo",
 ]
 

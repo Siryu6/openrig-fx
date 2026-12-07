@@ -69,7 +69,7 @@ crossfade while its output keeps playing over the dry signal, so the
 repeats ring out. It keeps running while `is_ringing()` says its loop
 still holds sound, at most `TRAIL_LIMIT_S` (30 s, for a runaway
 feedback), after which a 10 ms fade silences it and the runner goes idle.
-Trails need a plugin without latency. The plate uses the same model. The conformance suite checks that
+Trails need a plugin without latency. The plate and the spring use the same model. The conformance suite checks that
 every preset of a trails plugin goes idle and silent after a bypass.
 
 OR Splinter has no trails on purpose: a glitch replaces the signal, and a
@@ -180,7 +180,27 @@ Reverb decay is set as a reverberation time and applied to every delay
 element of a feedback loop, all-passes included (`z⁻¹ → λ·z⁻¹`), so
 every mode decays at the set rate; the frequency-dependent part is a
 pair of second-order shelves per loop, centred on the crossovers, so
-the decay-curve view a host draws from the roles is the plate's.
+the decay-curve view a host draws from the roles is the plate's. The
+bricks every reverb shares (all-passes and delays with a loss, the
+absorbent shelves, the gains from a reverberation time, mixing matrices,
+the mix law) live in `orx_dsp::reverb`; moving the plate onto them left
+its golden files bit for bit the same.
+
+OR Spring follows Välimäki, Parker and Abel (parametric spring
+reverberation, 2010): each spring is a low loop (a delay, then 64
+stretched first-order all-passes `(a + z⁻ᴷ)/(1 + a·z⁻ᴷ)` whose group
+delay rises up to the transition near 4 kHz, then a steep low pass) and
+a high loop (a shorter delay, 32 plain all-passes, a high pass: the
+drip). Each echo comes out as a rising chirp and spreads further on
+every round trip. Tension sets the travel time (58 to 30 ms) and the
+dispersion together; each spring of the tank is a little different and
+its delay wanders slowly, so two or three springs never lock. The decay
+is applied to every delay element of both loops, so the measured T60
+stays within 2 % of the setting. The cascades are a chain of dependent
+operations: the springs are lanes of one vector, the high loop's stages
+run in the same pass as the low loop's, and the stage is written
+`y = a·x + (1 − a²)·d` so both of its outputs depend on the input side
+by side. Three springs cost about 1.2 times one.
 
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
@@ -247,7 +267,7 @@ both paths give the same per-lane results.
 
 ## Two families: basic and signature
 
-The basic plugins (Echo, Plate, EQ, Drive, Gate, Comp, Tremolo) are
+The basic plugins (Echo, Plate, Spring, EQ, Drive, Gate, Comp, Tremolo) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

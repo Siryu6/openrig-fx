@@ -23,8 +23,8 @@
 //! the plate has.
 
 use orx_dsp::delay::DelayLine;
-use orx_dsp::filter::Shape;
-use orx_dsp::filter::svf::{Svf, SvfCoeffs};
+pub(crate) use orx_dsp::reverb::DecayBands as Decay;
+use orx_dsp::reverb::{Absorbent, Allpass, Delay, band_gain, loop_gain};
 
 /// Sample rate of the published lengths
 const DESIGN_RATE: f64 = 29_761.0;
@@ -72,77 +72,6 @@ fn scaled(len: usize, sample_rate: f64) -> usize {
     ((len as f64) * sample_rate / DESIGN_RATE).round().max(1.0) as usize
 }
 
-/// A Schroeder all-pass of `len` samples
-struct Allpass {
-    line: DelayLine,
-    len: usize,
-}
-
-impl Allpass {
-    fn new(len: usize, extra: usize) -> Self {
-        Self { line: DelayLine::new(len + extra + 4), len }
-    }
-
-    /// `x` through the all-pass of gain `g`, its delay attenuated by `loss`
-    #[inline]
-    fn process(&mut self, x: f32, g: f32, loss: f32) -> f32 {
-        // Read before the write: `read(len − 1)` is `len` samples ago
-        self.process_delayed(x, g, self.line.read(self.len - 1) * loss)
-    }
-
-    /// With the delay moved by `offset` samples (cubic interpolation)
-    #[inline]
-    fn process_modulated(&mut self, x: f32, g: f32, loss: f32, offset: f32) -> f32 {
-        let d = self.line.read_hermite((self.len - 1) as f32 + offset);
-        self.process_delayed(x, g, d * loss)
-    }
-
-    #[inline]
-    fn process_delayed(&mut self, x: f32, g: f32, delayed: f32) -> f32 {
-        let w = x + g * delayed;
-        self.line.write(w);
-        delayed - g * w
-    }
-}
-
-/// A plain delay of `len` samples
-struct Delay {
-    line: DelayLine,
-    len: usize,
-}
-
-impl Delay {
-    fn new(len: usize) -> Self {
-        Self { line: DelayLine::new(len + 4), len }
-    }
-
-    /// The output of this sample, before [`Delay::write`]
-    #[inline]
-    fn output(&self) -> f32 {
-        self.line.read(self.len - 1)
-    }
-}
-
-/// The frequency-dependent part of a half's loss: a low shelf and a high
-/// shelf, second order (Butterworth, no bump), each centred on its
-/// crossover (half its gain, in dB, there). Second order keeps the
-/// transitions within about an octave and a half, so a large ratio
-/// between the bands does not reach into the mids.
-#[derive(Clone, Copy)]
-struct Absorbent {
-    low: Svf,
-    high: Svf,
-}
-
-impl Absorbent {
-    /// `x` through the shelves, crossfaded to `x` itself by `hold`
-    #[inline]
-    fn process(&mut self, x: f32, hold: f32) -> f32 {
-        let y = self.high.process(self.low.process(x));
-        y + (x - y) * hold
-    }
-}
-
 /// Loop gains of one half for a decay setting
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub(crate) struct HalfGains {
@@ -152,17 +81,6 @@ pub(crate) struct HalfGains {
     /// Low and high band gains of the absorbent filter, relative to the mids
     pub(crate) low: f32,
     pub(crate) high: f32,
-}
-
-/// What sets the decay: mid RT60 (s), the low and high RT60 as multiples
-/// of it, the crossovers (Hz)
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct Decay {
-    pub(crate) seconds: f64,
-    pub(crate) low: f64,
-    pub(crate) high: f64,
-    pub(crate) crossover_low: f64,
-    pub(crate) crossover_high: f64,
 }
 
 struct Half {
@@ -178,11 +96,10 @@ impl Half {
     fn new(lengths: [usize; 4], sample_rate: f64) -> Self {
         let [a, d1, b, d2] = lengths.map(|l| scaled(l, sample_rate));
         let excursion = (MAX_EXCURSION_S * sample_rate).ceil() as usize + 2;
-        let flat = SvfCoeffs::new(Shape::HighShelf, sample_rate, 1000.0, core::f64::consts::FRAC_1_SQRT_2, 0.0);
         Self {
             modulated: Allpass::new(a, excursion),
             first: Delay::new(d1),
-            absorbent: Absorbent { low: Svf::new(flat), high: Svf::new(flat) },
+            absorbent: Absorbent::new(sample_rate),
             diffuser: Allpass::new(b, 0),
             second: Delay::new(d2),
             gains: HalfGains::default(),
@@ -191,23 +108,22 @@ impl Half {
 
     /// Lengths of the four delay elements, samples
     fn lengths(&self) -> [usize; 4] {
-        [self.modulated.len, self.first.len, self.diffuser.len, self.second.len]
+        [self.modulated.len(), self.first.len(), self.diffuser.len(), self.second.len()]
     }
 
     fn reset(&mut self) {
-        self.modulated.line.reset();
-        self.first.line.reset();
-        self.absorbent.low.reset();
-        self.absorbent.high.reset();
-        self.diffuser.line.reset();
-        self.second.line.reset();
+        self.modulated.reset();
+        self.first.reset();
+        self.absorbent.reset();
+        self.diffuser.reset();
+        self.second.reset();
     }
 
     fn element(&self, element: usize) -> &DelayLine {
         match element {
-            0 => &self.first.line,
-            1 => &self.diffuser.line,
-            _ => &self.second.line,
+            0 => self.first.line(),
+            1 => self.diffuser.line(),
+            _ => self.second.line(),
         }
     }
 }
@@ -235,7 +151,7 @@ impl Tank {
 
     pub(crate) fn reset(&mut self) {
         for d in self.diffusers.iter_mut().flatten() {
-            d.line.reset();
+            d.reset();
         }
         for h in self.halves.iter_mut() {
             h.reset();
@@ -252,24 +168,15 @@ impl Tank {
     /// Set the loop gains for `decay`
     pub(crate) fn set_decay(&mut self, decay: Decay) {
         let sr = self.sample_rate;
-        // Gain of `len` samples for a reverberation time `t`
-        let gain = |len: usize, t: f64| 10f64.powf(-3.0 * len as f64 / (sr * t));
         for h in self.halves.iter_mut() {
             let lengths = h.lengths();
             let total = lengths.iter().sum::<usize>() as f64;
-            let relative = |multiple: f64| {
-                // The band's gain over the half divided by the mids'
-                10f64.powf(-3.0 * total / (sr * decay.seconds) * (1.0 / multiple - 1.0)) as f32
-            };
             h.gains = HalfGains {
-                elements: lengths.map(|l| gain(l, decay.seconds) as f32),
-                low: relative(decay.low),
-                high: relative(decay.high),
+                elements: lengths.map(|l| loop_gain(l as f64, sr, decay.seconds) as f32),
+                low: band_gain(total, sr, decay.seconds, decay.low),
+                high: band_gain(total, sr, decay.seconds, decay.high),
             };
-            let q = core::f64::consts::FRAC_1_SQRT_2;
-            let db = |gain: f32| 20.0 * f64::from(gain).log10();
-            h.absorbent.low.set(SvfCoeffs::new(Shape::LowShelf, sr, decay.crossover_low, q, db(h.gains.low)));
-            h.absorbent.high.set(SvfCoeffs::new(Shape::HighShelf, sr, decay.crossover_high, q, db(h.gains.high)));
+            h.absorbent.set(sr, decay.crossover_low, decay.crossover_high, h.gains.low, h.gains.high);
         }
     }
 
@@ -302,10 +209,10 @@ impl Tank {
             let g = h.gains;
             let a = h.modulated.process_modulated(x, DECAY_DIFFUSION_1, held(g.elements[0]), offsets[k]);
             let d1 = h.first.output();
-            h.first.line.write(a);
+            h.first.write(a);
             let absorbed = h.absorbent.process(d1, hold) * held(g.elements[1]);
             let b = h.diffuser.process(absorbed, DECAY_DIFFUSION_2, held(g.elements[2]));
-            h.second.line.write(b);
+            h.second.write(b);
             written = written.max(a.abs()).max(b.abs());
         }
         let out = self.taps.map(|side| {

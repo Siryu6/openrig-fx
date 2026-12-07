@@ -21,6 +21,7 @@ pub mod math;
 pub mod noise;
 pub mod oversample;
 pub mod reader;
+pub mod reverb;
 pub mod smooth;
 pub mod xfade;
 
