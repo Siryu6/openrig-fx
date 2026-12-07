@@ -192,6 +192,50 @@ the limit of any single-head time-domain shifter: Drop is for riffs,
 single notes and power chords; full chords an octave down warble. Upward
 shifts alias above `fs / (2r)` (the interpolator does not low-pass).
 
+The shifter is two parts, so that several voices share one analysis:
+`pitch::Analysis` holds the input history and the period detector, and
+reports the pitch it found (`period`, `frequency`, `note` as a
+fractional MIDI number, `confidence`); `pitch::Voice` is one read head
+with its splices and crossfades, run on an analysis at its own ratio.
+`pitch::Shifter` is one of each, the API Drop and Shimmer use; a voice on
+a shared analysis renders the same samples as a shifter of its own (a
+unit test checks it bit for bit), so Drop and Shimmer render as before.
+The reported pitch goes up to 1 kHz: above the shortest splice period
+(2 ms) the detector halves the lag while the half correlates as well, for
+the note only, the splices keep their lag.
+
+OR Octaver is the octave pedal, two ways on one analysis:
+
+- **Analog** is the classic analog octave divider. A fourth-order
+  Butterworth low pass at 1.3 times the tracked fundamental (gliding
+  between notes, 45 Hz to 1.6 kHz) leaves the fundamental alone, the
+  second harmonic 15 dB under it; a comparator with hysteresis (a third
+  of the filtered signal's peak, never under -54 dBFS) arms on the rise
+  and fires at the next downward zero crossing, clocking two flip-flops:
+  a square at f/2 and one at f/4. They switch the polarity of the
+  filtered fundamental rather than reach the output, so the sub keeps the
+  note's envelope and round shape, and switching at the zero crossing
+  leaves no step to alias. A gate fades the octaves out 20 ms after two
+  and a half periods without a crossing, and in over 3 ms on the next.
+  The octave up is the filtered fundamental full-wave rectified. Zero
+  latency; chords make it glitch, as on the originals.
+- **Poly** runs three voices at 0.5, 0.25 and 2 on the analysis, in the
+  Tight mode (6 ms, reported to the host; the direct signal is delayed
+  alike so the octaves stay in phase). Measured on steady tones: single
+  notes below -40 dB of inharmonic power; equal-tempered power chords
+  within 2 cents and about -23 dB at -12 (-16 dB at +12); a C major
+  triad within 10 cents at about -4 dB, an open E chord within 13 cents
+  at -8 dB: they warble. Longer crossfades (Quality, or 22 ms with 16 ms
+  fades) change those figures by less than a dB, and a longer search
+  (42 ms, the common period of an A2 triad) cleans that one chord but
+  not its minor, so the engine stays as Drop has it.
+- Mode changes crossfade over 20 ms; the engine left behind is reset
+  once silent. The octaves share one tone low pass (300 Hz to 8 kHz); the
+  direct signal is not filtered. Meters: the tracked note (MIDI number)
+  and the tracking confidence.
+
+Cost at 48 kHz: about 78 ns a frame in Analog, 141 ns in Poly.
+
 Reverb decay is set as a reverberation time and applied to every delay
 element of a feedback loop, all-passes included (`z⁻¹ → λ·z⁻¹`), so
 every mode decays at the set rate; the frequency-dependent part is a
@@ -568,7 +612,7 @@ both paths give the same per-lane results.
 
 The basic plugins (Echo, Plate, Spring, Hall, Shimmer, Swell, EQ, Drive,
 Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger, Envelope Filter,
-Rotary) are
+Rotary, Octaver) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give
