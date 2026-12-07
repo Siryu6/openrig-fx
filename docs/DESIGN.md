@@ -617,6 +617,20 @@ our runs it showed values that did not match the ports being set, while
 audio and `-c SYMBOL=VALUE` behaved correctly. The jalv check therefore
 judges the audio only.
 
+The dummy server runs in synchronous mode (`jackd --sync`), and the
+probe that plays and records the audio starts the signal two cycles
+after its connections are made. The dummy backend is a real-time clock:
+in the default asynchronous mode, a client descheduled for a period on
+a busy machine (a shared CI runner) misses its cycle, and the recording
+skips or tears a period; and a connection only joins the graph at the
+next cycle, so a signal started at once could miss an output's first
+period. The bypass check compares bit for bit, so either made it fail
+now and then, on any plugin, with no fault in the plugin. Synchronous,
+each cycle waits for every client, so the recording is the client's
+output whatever the load. (Freewheel mode would do the same without a
+clock, but switching it on and off for each recording sometimes left
+jackd 1.9 with no process thread at all.)
+
 ## The JACK standalone
 
 `orx-standalone` runs one plugin as a JACK client through the runner.

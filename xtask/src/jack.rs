@@ -153,8 +153,12 @@ fn transparent(recorded: &[Vec<f32>]) -> Result<String, String> {
         let start = r.iter().position(|x| *x != 0.0).ok_or(format!("output {k} is silent"))?;
         // The sine starts at 0: the first non-zero output is input frame 1
         let delay = start.checked_sub(1).ok_or(format!("output {k} does not start with the input's 0"))?;
-        if r[delay..] != input[..r.len() - delay] {
-            return Err(format!("output {k} is not the input delayed by {delay} frames"));
+        if let Some(i) = r[delay..].iter().zip(&input).position(|(y, x)| y != x) {
+            let (y, x) = (r[delay + i], input[i]);
+            return Err(format!(
+                "output {k} is not the input delayed by {delay} frames: frame {} is {y:e}, not {x:e}",
+                delay + i
+            ));
         }
         delays.push(delay.to_string());
     }
