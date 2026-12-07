@@ -15,10 +15,12 @@
 use orx_plugin::dynamic::{DynRunner, Entry};
 use orx_plugin::process::NoStreams;
 use orx_plugin::runner::TRAIL_LIMIT_S;
+use orx_plugin::view::Role;
 use orx_plugin::{Config, Event, EventKind, ParamKind, PluginInfo, PortKind, Position};
 use pedalboard::audio::ChainNode;
 use pedalboard::audio::transport::Transport;
 use pedalboard::plugins::chain::no_io;
+use pedalboard::plugins::interface_level;
 use pedalboard::plugins::lv2_host::{Lv2Host, host_from_path};
 use pedalboard::plugins::scanner::{self, PortType};
 use pedalboard::plugins::{ChainCommand, ChainSpec, EffectChain};
@@ -241,12 +243,19 @@ const BLOCKS: usize = 750;
 /// A change applied before a block: (block, port, value)
 type Change = (usize, usize, f32);
 
+/// The level of a +12 dBu interface, the input calibration set halfway
+const INTERFACE_DBU: f32 = 12.0;
+
 /// From a third of the run every continuous parameter moves to 30 % of
-/// its range; from two thirds the plugin is bypassed (lv2:enabled = 0)
+/// its range; halfway the interface level is set (input calibration);
+/// from two thirds the plugin is bypassed (lv2:enabled = 0)
 fn staged_changes(info: &PluginInfo) -> Vec<Change> {
     let mut changes = Vec::new();
     for (i, p) in info.ports.iter().enumerate() {
         match p.kind {
+            PortKind::Param(param) if param.role == Some(Role::InputCalibration) => {
+                changes.push((BLOCKS / 2, i, INTERFACE_DBU));
+            }
             PortKind::Param(param) if param.kind == ParamKind::Float => {
                 changes.push((BLOCKS / 3, i, param.from_normalized(0.3)));
             }
@@ -315,10 +324,16 @@ fn controls(info: &PluginInfo, values: &[(&str, f32)]) -> Vec<(usize, f32)> {
         .collect()
 }
 
-/// A parameter: a control input other than lv2:enabled, which OpenRig
-/// keeps for its bypass
+/// A parameter: a control input other than the ones OpenRig drives
+/// itself, lv2:enabled (its bypass) and the input calibration (its
+/// interface level)
 fn is_input_control(info: &PluginInfo, port: usize) -> bool {
-    matches!(info.ports[port].kind, PortKind::Param(_))
+    matches!(info.ports[port].kind, PortKind::Param(p) if p.role != Some(Role::InputCalibration))
+}
+
+/// The input calibration, set by OpenRig from its interface level
+fn is_calibration(info: &PluginInfo, port: usize) -> bool {
+    matches!(info.ports[port].kind, PortKind::Param(p) if p.role == Some(Role::InputCalibration))
 }
 
 /// Index of a port among the control inputs: OpenRig's parameter index
@@ -373,7 +388,8 @@ fn compare(host: &Lv2Host, entry: &Entry, values: &[(usize, f32)], changes: &[Ch
         o.truncate(frames);
     }
 
-    // OpenRig
+    // OpenRig, its interface level not set until a change sets it
+    interface_level::set(None);
     let id = 1;
     // `values` covers every control input, in port order
     let params: Vec<f32> = values.iter().map(|(_, v)| *v).collect();
@@ -400,6 +416,11 @@ fn compare(host: &Lv2Host, entry: &Entry, values: &[(usize, f32)], changes: &[Ch
     let (mut left, mut right) = (input.to_vec(), input.to_vec());
     for (b, (l, r)) in left.chunks_mut(BLOCK).zip(right.chunks_mut(BLOCK)).enumerate() {
         for &(_, port, value) in changes.iter().filter(|c| c.0 == b) {
+            if is_calibration(info, port) {
+                // A setting of the app, read by the block before each run
+                interface_level::set(Some(value));
+                continue;
+            }
             let command = if info.ports[port].kind == PortKind::Enabled {
                 ChainCommand::SetEnabled { instance_id: id, enabled: value > 0.5 }
             } else {
@@ -409,6 +430,7 @@ fn compare(host: &Lv2Host, entry: &Entry, values: &[(usize, f32)], changes: &[Ch
         }
         chain_block(&mut chain, &mut clock, l, r);
     }
+    interface_level::set(None);
 
     let mut problems = Vec::new();
     let (want_l, want_r) = match (stereo, outputs) {
