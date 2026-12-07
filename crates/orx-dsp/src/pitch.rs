@@ -1,5 +1,5 @@
-//! The time-domain pitch shifter: a delay line read at the pitch ratio,
-//! kept in range by pitch-synchronous splices.
+//! The time-domain pitch shifter of OR Drop and OR Shimmer: a delay line
+//! read at the pitch ratio, kept in range by pitch-synchronous splices.
 //!
 //! The read head moves `r` input samples per output sample, so its delay
 //! `d` drifts by `1 − r` per sample. The delay swings around a fixed
@@ -32,6 +32,8 @@
 //! The read head interpolates with a four-point cubic (exact at whole
 //! samples). No filterbank and no resynthesis: the output is always
 //! input audio, resampled and spliced.
+
+use crate::alloc;
 
 /// Centre delay and longest crossfade of a mode, ms
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -73,14 +75,14 @@ const RESEMBLES: f32 = 0.1;
 
 /// Power-of-two ring buffer
 struct Ring {
-    buf: Vec<f32>,
+    buf: Box<[f32]>,
     mask: usize,
 }
 
 impl Ring {
     fn new(len: usize) -> Self {
         let n = len.next_power_of_two();
-        Self { buf: vec![0.0; n], mask: n - 1 }
+        Self { buf: alloc::zeroed(n), mask: n - 1 }
     }
 
     #[inline]
@@ -149,8 +151,8 @@ pub struct Shifter {
     dec: Ring,
     /// The detector's straight copy of the decimated input and its
     /// running energy
-    lin: Vec<f32>,
-    energy: Vec<f64>,
+    lin: Box<[f32]>,
+    energy: Box<[f64]>,
     /// Decimation factor of the detector's copy
     dec_factor: usize,
     /// Samples written; the newest is `written − 1`
@@ -187,8 +189,8 @@ impl Shifter {
             rate,
             input: Ring::new(2 * longest),
             dec: Ring::new(2 * MAX_DEC_LAG + 16),
-            lin: vec![0.0; 2 * MAX_DEC_LAG + 2],
-            energy: vec![0.0; 2 * MAX_DEC_LAG + 3],
+            lin: alloc::zeroed(2 * MAX_DEC_LAG + 2),
+            energy: alloc::filled(2 * MAX_DEC_LAG + 3),
             dec_factor,
             written: 0,
             dec_written: 0,

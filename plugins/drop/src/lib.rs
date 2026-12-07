@@ -5,7 +5,7 @@
 //! head is kept around a fixed delay (the latency, reported to the host)
 //! by jumps of one detected period, crossfaded. The output is always the
 //! input's own waveform, resampled and spliced: no analysis filterbank,
-//! no oscillators, no resynthesis. See `shifter` for the method and
+//! no oscillators, no resynthesis. See `orx_dsp::pitch` for the method and
 //! `docs/DESIGN.md` for why it was chosen.
 //!
 //! - Shift: −24 to +12 semitones, with a short glide while turning it.
@@ -18,7 +18,7 @@
 
 mod info;
 mod pedal;
-pub mod shifter;
 
 pub use info::{DROP, Mode, SHIFT_MAX, SHIFT_MIN};
+pub use orx_dsp::pitch as shifter;
 pub use pedal::{DropPedal, SHIFT_GLIDE_S};

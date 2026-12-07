@@ -152,7 +152,7 @@ resampled and spliced. This is an engineering reading of the published
 titles and abstracts, not a legal opinion; the claims should be read by
 someone qualified before any commercial release.
 
-The method in brief (`plugins/drop/src/shifter.rs`):
+The method in brief (`orx_dsp::pitch`, shared with OR Shimmer):
 
 - The period is the shortest lag of the normalised autocorrelation, on
   a copy decimated to about 12 kHz, within 90 % of the best one, up to

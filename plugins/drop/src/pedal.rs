@@ -2,8 +2,8 @@
 //! the mix.
 
 use crate::info::{DROP, Mode, SHIFT_MAX, SHIFT_MIN};
-use crate::shifter::{self, Shifter};
 use orx_dsp::Smoother;
+use orx_dsp::pitch::{self as shifter, Shifter};
 use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
 
 /// Glide of the Shift knob, seconds per octave (fast, but no click and no

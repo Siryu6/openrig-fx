@@ -3,10 +3,10 @@
 //! mix.
 
 use crate::info::{HALL, HIGH_CUT_OFF, LOW_CUT_OFF, MAX_PREDELAY_MS};
-use crate::space::{SPACES, TAPS, longest_tap_ms};
-use crate::tank::{MAX_SIZE, Tank};
+use crate::space::{MAX_SIZE, SPACES, TANKS, TAPS, longest_tap_ms};
 use orx_dsp::Smoother;
 use orx_dsp::delay::DelayLine;
+use orx_dsp::fdn::Tank;
 use orx_dsp::filter::Shape;
 use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::reader::{Motion, Reader};
@@ -101,7 +101,7 @@ fn taps(space: usize, sample_rate: f64) -> Taps {
 pub struct Hall {
     ix: Ix,
     sample_rate: f64,
-    tank: Tank,
+    tank: Tank<3>,
     predelay: [DelayLine; 2],
     /// Read heads of the pre-delay lines: a change crossfades
     predelay_heads: Reader,
@@ -222,7 +222,7 @@ impl Plugin for Hall {
         let mut p = Self {
             ix,
             sample_rate: sr,
-            tank: Tank::new(sr),
+            tank: Tank::new(sr, TANKS, MAX_SIZE),
             predelay: [line(), line()],
             predelay_heads,
             taps: taps(1, sr),
