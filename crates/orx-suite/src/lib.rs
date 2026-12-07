@@ -115,6 +115,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-splinter"],
         plugins: &[Entry::of::<orx_splinter::Splinter>()],
     },
+    BundleDef {
+        name: "or-chorus",
+        package: "orx-chorus-lv2",
+        lib: "or_chorus",
+        tests: &["orx-chorus"],
+        plugins: &[Entry::of::<orx_chorus::Mono>(), Entry::of::<orx_chorus::Stereo>()],
+    },
 ];
 
 /// Every plugin of the suite

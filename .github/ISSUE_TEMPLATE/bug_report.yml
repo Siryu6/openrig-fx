@@ -8,8 +8,11 @@ body:
       label: Plugin
       options:
         - OR Tremolo
+        - OR Chorus
         - OR Echo
         - OR Plate
+        - OR Spring
+        - OR Hall
         - OR EQ
         - OR Graphic EQ
         - OR Drive

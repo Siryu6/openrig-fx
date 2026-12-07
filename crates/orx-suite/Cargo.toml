@@ -11,6 +11,7 @@ repository.workspace = true
 [dependencies]
 orx-plugin.workspace = true
 orx-tremolo.workspace = true
+orx-chorus.workspace = true
 orx-echo.workspace = true
 orx-plate.workspace = true
 orx-spring.workspace = true

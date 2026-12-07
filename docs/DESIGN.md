@@ -230,6 +230,32 @@ fades the reverb and the late input out over 25 ms, empties the
 network and fades the new space in: the old tail is cut, as on
 hardware reverbs, and the emptied lines fill from silence.
 
+The modulation effects share their bricks in `orx_dsp`: the LFO
+shapes and the `f64` phasor (`lfo`), a one-pole lag with its own rise
+and fall times (`modulation::Lag`: the tremolo's opto lamp, moved onto
+it with the same arithmetic), the first-order TPT all-pass stage swept
+every sample (`filter::allpass`, with an `f32` warp accurate to 2e-7
+below fs/4 so twelve stages can move per sample), the 4-point Hermite
+read of a delay line, and the BBD compander (`bbd::Compander`).
+
+OR Chorus sweeps a 7 ms delay by up to 3 ms either side with a
+triangle LFO, read through the Hermite interpolator. Its BBD voicing is
+the line of the compact choruses: a 2:1 compander (rectifiers averaged
+over 10 ms, unity at -12 dBFS) around the line, two 7 kHz low passes
+for its anti-aliasing and reconstruction filters, and a `tanh` of its
+headroom with first-order antiderivative anti-aliasing. At chorus
+delays a 1024-stage line is clocked above 50 kHz, so the clock-tracking
+band that shapes OR Echo's analog repeats stays out of the way here;
+the fixed filters are what darkens the chorus (above 10 kHz the wet
+signal is 17 dB under the clean voicing's). Measured: a steady tone
+keeps its level through the compander within 0.25 dB from -26 to
+-2 dBFS; the optional hiss, -60 dBFS inside the compander, comes out at
+-127 dBFS when nothing plays and -70 dBFS under a -10 dBFS note; the
+click train's delays follow the closed-form sweep within 0.9 samples
+(the tone filter's group delay). Both voicings always run, so a mode
+change is a 10 ms crossfade between settled paths; the mix is
+constant-power, so 0 % is bit-transparent and 100 % a vibrato.
+
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
 `openrig:curve` statements are generated from it, so the curve a host
@@ -295,7 +321,8 @@ both paths give the same per-lane results.
 
 ## Two families: basic and signature
 
-The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo) are
+The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo,
+Chorus) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

@@ -94,6 +94,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-chorus"
+version = "0.2.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-chorus-lv2"
+version = "0.2.0"
+dependencies = [
+ "orx-chorus",
+ "orx-lv2",
+]
+
+[[package]]
 name = "orx-comp"
 version = "0.2.0"
 dependencies = [
@@ -341,6 +359,7 @@ name = "orx-suite"
 version = "0.2.0"
 dependencies = [
  "orx-black-dist",
+ "orx-chorus",
  "orx-comp",
  "orx-drive",
  "orx-drop",
