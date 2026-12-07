@@ -256,6 +256,21 @@ click train's delays follow the closed-form sweep within 0.9 samples
 change is a 10 ms crossfade between settled paths; the mix is
 constant-power, so 0 % is bit-transparent and 100 % a vibrato.
 
+OR Phaser runs first-order all-pass stages that share one corner,
+warped once per sample. With the dry signal, `N` stages null at
+`fc · tan(90° · k / N)` for odd `k`; the bilinear design keeps that
+law exactly, and the tests find every notch of the 4, 6, 8 and 12-stage
+chains within 2e-7 of it, more than 125 dB deep. The script voicing is
+the four-stage, feedback-free phaser of the mid 1970s, swept linearly
+in hertz (160 Hz to 1.6 kHz), so it lingers high and dives through the
+lows; the modern one is a single run of twelve stages tapped after 4,
+6, 8 and 12, swept evenly in octaves from 100 Hz to 4 kHz, with
+feedback up to 85 %. All-pass stages are in phase at low frequencies,
+so plain feedback would mostly swell the bass (+11.7 dB at 85 %); a
+150 Hz high pass in the loop keeps it under 2 dB while the peak
+between the notches rises by 10.7 dB. Both chains always run, so mode
+and stage changes crossfade in 10 ms between settled signals.
+
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
 `openrig:curve` statements are generated from it, so the curve a host
@@ -322,7 +337,7 @@ both paths give the same per-lane results.
 ## Two families: basic and signature
 
 The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo,
-Chorus) are
+Chorus, Phaser) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

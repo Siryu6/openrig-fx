@@ -9,6 +9,7 @@ body:
       options:
         - OR Tremolo
         - OR Chorus
+        - OR Phaser
         - OR Echo
         - OR Plate
         - OR Spring

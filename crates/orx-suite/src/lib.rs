@@ -122,6 +122,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-chorus"],
         plugins: &[Entry::of::<orx_chorus::Mono>(), Entry::of::<orx_chorus::Stereo>()],
     },
+    BundleDef {
+        name: "or-phaser",
+        package: "orx-phaser-lv2",
+        lib: "or_phaser",
+        tests: &["orx-phaser"],
+        plugins: &[Entry::of::<orx_phaser::Mono>(), Entry::of::<orx_phaser::Stereo>()],
+    },
 ];
 
 /// Every plugin of the suite
