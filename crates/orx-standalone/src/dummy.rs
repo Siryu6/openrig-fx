@@ -51,6 +51,11 @@ impl DummyServer {
                 "-n",
                 &name,
                 "--no-realtime",
+                // Synchronous: each cycle waits for every client (up to
+                // the client timeout), so a client descheduled on a busy
+                // machine is late instead of missing the cycle, and what
+                // a probe records stays the client's output
+                "--sync",
                 "-d",
                 "dummy",
                 "-r",

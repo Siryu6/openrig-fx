@@ -1,9 +1,15 @@
 //! Play a signal into JACK ports and record others: an end-to-end check
-//! of any JACK client (jalv, `orx-run`)
+//! of any JACK client (jalv, `orx-run`).
+//!
+//! The recording must be the client's output, frame for frame: a bypass
+//! check compares it bit for bit. So the signal starts only once the
+//! probe's connections are part of the graph that runs, and the server
+//! must run in synchronous mode (as [`crate::dummy`]'s does), where a
+//! slow client delays the cycle instead of missing it.
 
 use jack::{AudioIn, AudioOut, Client, ClientOptions, Control, Port, ProcessScope};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 /// Does the default JACK server accept a client?
@@ -17,13 +23,16 @@ struct Player {
     signal: Vec<Vec<f32>>,
     recorded: Vec<Vec<f32>>,
     position: usize,
-    /// Set once every connection is made: silence until then
+    /// Set once every connection is live: silence until then
     start: Arc<AtomicBool>,
     done: Arc<AtomicBool>,
+    /// Cycles run so far
+    cycles: Arc<AtomicU64>,
 }
 
 impl jack::ProcessHandler for Player {
     fn process(&mut self, _: &Client, ps: &ProcessScope) -> Control {
+        self.cycles.fetch_add(1, Ordering::Release);
         if !self.start.load(Ordering::Acquire) {
             for port in &mut self.outs {
                 port.as_mut_slice(ps).fill(0.0);
@@ -52,6 +61,18 @@ impl jack::ProcessHandler for Player {
     }
 }
 
+/// Wait until the process callback has run `n` more cycles
+fn wait_cycles(cycles: &AtomicU64, n: u64, deadline: Instant) -> Result<(), String> {
+    let target = cycles.load(Ordering::Acquire) + n;
+    while cycles.load(Ordering::Acquire) < target {
+        if Instant::now() > deadline {
+            return Err("the JACK server stopped processing".into());
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    Ok(())
+}
+
 /// Feed `signal[k]` to the port named `sources[k]` and record `frames`
 /// frames of each port in `sinks`, from the cycle the signal starts.
 /// The ports belong to clients already running on the default server.
@@ -67,6 +88,7 @@ pub fn run(sources: &[&str], sinks: &[&str], signal: Vec<Vec<f32>>, frames: usiz
         .collect::<Result<Vec<_>, _>>()?;
     let done = Arc::new(AtomicBool::new(false));
     let start = Arc::new(AtomicBool::new(false));
+    let cycles = Arc::new(AtomicU64::new(0));
     let player = Player {
         outs,
         ins,
@@ -75,6 +97,7 @@ pub fn run(sources: &[&str], sinks: &[&str], signal: Vec<Vec<f32>>, frames: usiz
         position: 0,
         start: start.clone(),
         done: done.clone(),
+        cycles: cycles.clone(),
     };
     let active = client.activate_async((), player).map_err(reg)?;
     let c = active.as_client();
@@ -84,8 +107,11 @@ pub fn run(sources: &[&str], sinks: &[&str], signal: Vec<Vec<f32>>, frames: usiz
     for (k, s) in sinks.iter().enumerate() {
         c.connect_ports_by_name(s, &format!("{me}:in_{k}")).map_err(|e| format!("{s}: {e}"))?;
     }
-    start.store(true, Ordering::Release);
     let deadline = Instant::now() + Duration::from_secs(30);
+    // A connection joins the graph at the start of a cycle: two whole
+    // cycles from now, every one is live
+    wait_cycles(&cycles, 2, deadline)?;
+    start.store(true, Ordering::Release);
     while !done.load(Ordering::Acquire) {
         if Instant::now() > deadline {
             return Err("the JACK server stopped processing".into());
