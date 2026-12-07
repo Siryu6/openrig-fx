@@ -236,11 +236,15 @@ and fall times (`modulation::Lag`: the tremolo's opto lamp, moved onto
 it with the same arithmetic), the first-order TPT all-pass stage swept
 every sample (`filter::allpass`, with an `f32` warp accurate to 2e-7
 below fs/4 so twelve stages can move per sample), the 4-point Hermite
-read of a delay line, the BBD compander (`bbd::Compander`), and a lamp
-lighting a photocell (`modulation::Lamp`: two lags, the filament's and
-the cell's), the state variable filter swept every sample
-(`filter::swept`) and a critically damped glide for stepped controls
-(`smooth::Glide`).
+read of a delay line and an 8-point windowed-sinc one
+(`delay::SincReader`), the BBD line (`bbd::Line`: compander, filters
+and headroom around a delay line, shared by the chorus and the
+flanger), the limiter that holds a feedback loop (`env::LoopLimiter`,
+shared by the echo and the flanger), the free or tempo-synced LFO rate
+(`tempo::lfo_rate`), a lamp lighting a photocell (`modulation::Lamp`:
+two lags, the filament's and the cell's), the state variable filter
+swept every sample (`filter::swept`) and a critically damped glide for
+stepped controls (`smooth::Glide`).
 
 OR Chorus sweeps a 7 ms delay by up to 3 ms either side with a
 triangle LFO, read through the Hermite interpolator. Its BBD voicing is
@@ -315,6 +319,38 @@ perfectly smooth pedal, 30 dB less than the bare steps, and a jump from
 heel to toe becomes an S-curve. The `sweep` meter reports the smoothed
 position for the host's sweep view.
 
+OR Flanger has two voicings on one LFO. The BBD one sweeps a
+`bbd::Line` (the chorus's line with 9 kHz filters: at flanger delays
+the clock is far above the audio band) from Manual up by up to a
+decade, `d = manual · 10^(depth · (1 + w)/2)`, even in octaves as a
+swept clock makes it; the group delay of its two low passes and of the
+anti-aliased headroom (`2√2/ω₀ + ½` samples) is taken off the read, so
+the notches with the dry signal land at `(k + ½)/d` within 0.2 %. The
+thru-zero one is tape flanging: the dry signal is delayed by 5 ms
+(the latency, reported to the host in that mode only) and the inverted
+copy moves around it, `τ = manual · (1 − depth · (1 + w))`, from Manual
+behind to Manual ahead; the comb then has its notches at `k/τ`
+(measured within 5e-3 of the closed form, more than 46 dB deep) and
+the two cancel where they meet. At flanger delays the read heads cross
+a sample every few milliseconds of a slow sweep, and a 4-point
+interpolator droops by up to 2.5 dB at 16 kHz between samples: the
+notches and the regenerated peaks would pulse. The lines are read by
+an 8-point Kaiser-windowed sinc (β = 4, 256 phases blended linearly),
+flat within 0.13 dB to a third of the sample rate at any fraction; a
+12 kHz tone through the sweeping copy keeps its level within 0.03 dB.
+Regeneration goes from −95 to +95 %; the input into the line is
+lowered by `√(1 − fb²)` so the level holds as the peaks sharpen, and
+each loop has a `LoopLimiter` (instant attack, ceiling +6 dBFS) that
+only acts on a runaway: at ±95 % and the shortest Manual, an impulse
+peaks under 1.8 and the tail decays. The regeneration glides over
+80 ms and the stereo spread over 200 ms: faster, swinging the loop from
+one sign to the other or the right LFO half a cycle makes a transient
+or a chirp larger than any steady setting. On the BBD line the
+compander's ripple mistracks a little with the delay (a few tenths of
+a decibel at 6 kHz), as on the chips. Both voicings always run, so a
+mode change crossfades in 10 ms; the LFO glides between triangle and
+sine in 50 ms.
+
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
 `openrig:curve` statements are generated from it, so the curve a host
@@ -381,7 +417,7 @@ both paths give the same per-lane results.
 ## Two families: basic and signature
 
 The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo,
-Chorus, Phaser, Vibe, Wah) are
+Chorus, Phaser, Vibe, Wah, Flanger) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

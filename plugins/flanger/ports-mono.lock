@@ -1,0 +1,16 @@
+# Port lock of https://openrig.eu/plugins/flanger: append only, never edit a line
+0 in audio-in
+1 out audio-out
+2 rate control-in
+3 sync control-in
+4 depth control-in
+5 manual control-in
+6 feedback control-in
+7 mix control-in
+8 mode control-in
+9 shape control-in
+10 output control-in
+11 enabled enabled
+12 lfo_phase control-out
+13 events atom-in
+14 latency latency

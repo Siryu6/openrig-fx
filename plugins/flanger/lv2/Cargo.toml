@@ -1,0 +1,21 @@
+[package]
+name = "orx-flanger-lv2"
+description = "OR Flanger as an LV2 bundle (or-flanger.lv2)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "or_flanger"
+crate-type = ["cdylib"]
+
+[dependencies]
+orx-lv2.workspace = true
+orx-flanger.workspace = true
+
+[lints]
+workspace = true

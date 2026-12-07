@@ -209,6 +209,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-flanger"
+version = "0.2.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-flanger-lv2"
+version = "0.2.0"
+dependencies = [
+ "orx-flanger",
+ "orx-lv2",
+]
+
+[[package]]
 name = "orx-gate"
 version = "0.2.0"
 dependencies = [
@@ -383,6 +401,7 @@ dependencies = [
  "orx-drop",
  "orx-echo",
  "orx-eq",
+ "orx-flanger",
  "orx-gate",
  "orx-green-drive",
  "orx-hall",
