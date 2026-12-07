@@ -1,0 +1,17 @@
+# Port lock of https://openrig.eu/plugins/phaser-stereo: append only, never edit a line
+0 in_l audio-in
+1 in_r audio-in
+2 out_l audio-out
+3 out_r audio-out
+4 rate control-in
+5 sync control-in
+6 depth control-in
+7 feedback control-in
+8 stages control-in
+9 mode control-in
+10 mix control-in
+11 output control-in
+12 spread control-in
+13 enabled enabled
+14 lfo_phase control-out
+15 events atom-in
