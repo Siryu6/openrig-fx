@@ -20,6 +20,7 @@ plugins and as JACK standalone programs. They are the in-house effects of
 | OR Phaser, OR Phaser Stereo | Script (four stages, no feedback, linear sweep) and modern (4, 6, 8 or 12 stages, feedback, sweep even in octaves) voicings, notches exactly where the analog stages put them, triangle LFO, stereo spread, tempo sync, crossfaded mode and stage changes |
 | OR Vibe, OR Vibe Stereo | Lamp-and-photocell vibe: four staggered phase stages swept by a modelled lamp and photocell (fast rise, slow fall, a sweep that narrows at speed), chorus and vibrato modes, intensity, tempo sync |
 | OR Wah | Expression-pedal wah after the classic inductor pedals: a resonant peak swept from 350 Hz to 2.2 kHz whose Q and level change along the travel, vintage and modern voicings, heel and toe frequencies, resonance, a pedal control smoothed so a MIDI pedal sweeps without zipper noise |
+| OR Flanger, OR Flanger Stereo | BBD (companded, band-limited bucket-brigade line, a jet sweep over a decade of delay) and thru-zero (tape flanging: the inverted copy passes through the delayed dry signal and cancels it) voicings, manual, regeneration either way up to 95 %, 8-point windowed-sinc reads so short delays stay clean, triangle or sine LFO, stereo spread, tempo sync, crossfaded mode changes |
 | OR Echo, OR Echo Stereo | Digital, tape and analog (BBD) voicings, ping-pong, tempo sync, ducking, wow and flutter, anti-aliased saturation, filters in the feedback loop, click-free time changes, trails on bypass |
 | OR Plate | Stereo plate reverb (modulated figure-eight tank), decay in seconds for lows, mids and highs, pre-delay, filters on the reverb, freeze, trails on bypass |
 | OR Spring | Spring reverb from dispersive all-pass chains: the chirps and the bright drip of an amp's tank, dwell driving the springs, tension, decay in seconds, one to three springs spread to stereo, filters on the reverb, trails on bypass |
@@ -60,7 +61,7 @@ and other 64-bit ARM boards.
 
 | Path | What |
 |---|---|
-| `crates/orx-dsp` | DSP building blocks (filters and all-pass stages, smoothers, LFOs, lags and a lamp-and-photocell model, a swept state variable filter, a glide for stepped controls, delay lines, BBD compander), allocation in constructors only |
+| `crates/orx-dsp` | DSP building blocks (filters and all-pass stages, smoothers, LFOs, lags and a lamp-and-photocell model, a swept state variable filter, a glide for stepped controls, delay lines with Hermite and windowed-sinc reads, BBD compander and line, loop limiter), allocation in constructors only |
 | `crates/orx-simd` | SIMD strategy: autovectorised loops, AVX2/FMA kernels picked at run time |
 | `crates/orx-plugin` | Format-neutral plugin model and the `Runner` every wrapper drives |
 | `crates/orx-lv2` | Hand-written LV2 binding, Turtle generator, `openrig:` vocabulary, test host |
@@ -72,6 +73,7 @@ and other 64-bit ARM boards.
 | `plugins/phaser` | OR Phaser (`lv2/`: its LV2 library) |
 | `plugins/vibe` | OR Vibe (`lv2/`: its LV2 library) |
 | `plugins/wah` | OR Wah (`lv2/`: its LV2 library) |
+| `plugins/flanger` | OR Flanger (`lv2/`: its LV2 library) |
 | `plugins/echo` | OR Echo (`lv2/`: its LV2 library) |
 | `plugins/plate` | OR Plate (`lv2/`: its LV2 library) |
 | `plugins/spring` | OR Spring (`lv2/`: its LV2 library) |
@@ -104,6 +106,7 @@ cargo bench -p orx-chorus
 cargo bench -p orx-phaser
 cargo bench -p orx-vibe
 cargo bench -p orx-wah
+cargo bench -p orx-flanger
 cargo bench -p orx-echo
 cargo bench -p orx-plate
 cargo bench -p orx-spring

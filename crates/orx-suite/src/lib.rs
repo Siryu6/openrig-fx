@@ -143,6 +143,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-wah"],
         plugins: &[Entry::of::<orx_wah::Wah>()],
     },
+    BundleDef {
+        name: "or-flanger",
+        package: "orx-flanger-lv2",
+        lib: "or_flanger",
+        tests: &["orx-flanger"],
+        plugins: &[Entry::of::<orx_flanger::Mono>(), Entry::of::<orx_flanger::Stereo>()],
+    },
 ];
 
 /// Every plugin of the suite
