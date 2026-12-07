@@ -209,6 +209,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-envelope"
+version = "0.2.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-envelope-lv2"
+version = "0.2.0"
+dependencies = [
+ "orx-envelope",
+ "orx-lv2",
+]
+
+[[package]]
 name = "orx-eq"
 version = "0.2.0"
 dependencies = [
@@ -419,6 +437,7 @@ dependencies = [
  "orx-drive",
  "orx-drop",
  "orx-echo",
+ "orx-envelope",
  "orx-eq",
  "orx-flanger",
  "orx-gate",

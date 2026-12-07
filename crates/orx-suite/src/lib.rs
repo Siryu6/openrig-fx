@@ -157,6 +157,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-ambient"],
         plugins: &[Entry::of::<orx_ambient::Shimmer>(), Entry::of::<orx_ambient::Swell>()],
     },
+    BundleDef {
+        name: "or-envelope",
+        package: "orx-envelope-lv2",
+        lib: "or_envelope",
+        tests: &["orx-envelope"],
+        plugins: &[Entry::of::<orx_envelope::EnvelopeFilter>()],
+    },
 ];
 
 /// Every plugin of the suite

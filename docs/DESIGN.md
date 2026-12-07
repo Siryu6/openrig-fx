@@ -374,6 +374,23 @@ perfectly smooth pedal, 30 dB less than the bare steps, and a jump from
 heel to toe becomes an S-curve. The `sweep` meter reports the smoothed
 position for the host's sweep view.
 
+OR Envelope Filter is the auto-wah of the funk pedals, on the same
+swept filter. The input, times the sensitivity, goes through
+`env::EnvelopeFollower` with the attack and release of the controls
+(each the time to cover 1 - 1/e of a step), then a fixed 3 ms lag that
+smooths the ripple of the rectified signal; the measured 63 % times of
+a step match the closed form of the two lags in series within 1 %. The
+envelope `e` becomes a position `1 - e^(-e)` along the sweep, linear for
+soft playing and settling toward the top for hard playing instead of
+stopping at it, and Down turns it into its complement. The frequency
+moves in equal octaves between Low and High, as the wah's. The low
+pass output is scaled by `1.4·Q^(-1/4)` (a peak of `1.4·Q^(3/4)`), the
+band pass's peak is `2·√Q`: on played notes every preset and both types
+sit within -4 to +1 dB of the dry signal, at any resonance. The type
+and direction crossfade over 20 ms. With a steady level holding the
+envelope, the measured centre, Q and peak level match the design within
+2e-3 and 0.05 dB in both directions.
+
 OR Flanger has two voicings on one LFO. The BBD one sweeps a
 `bbd::Line` (the chorus's line with 9 kHz filters: at flanger delays
 the clock is far above the audio band) from Manual up by up to a
@@ -472,7 +489,7 @@ both paths give the same per-lane results.
 ## Two families: basic and signature
 
 The basic plugins (Echo, Plate, Spring, Hall, Shimmer, Swell, EQ, Drive,
-Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger) are
+Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger, Envelope Filter) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give
