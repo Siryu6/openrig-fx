@@ -16,6 +16,8 @@ members = [
     "plugins/phaser/lv2",
     "plugins/vibe",
     "plugins/vibe/lv2",
+    "plugins/wah",
+    "plugins/wah/lv2",
     "plugins/echo",
     "plugins/echo/lv2",
     "plugins/plate",
@@ -65,6 +67,7 @@ orx-tremolo = { path = "plugins/tremolo" }
 orx-chorus = { path = "plugins/chorus" }
 orx-phaser = { path = "plugins/phaser" }
 orx-vibe = { path = "plugins/vibe" }
+orx-wah = { path = "plugins/wah" }
 orx-echo = { path = "plugins/echo" }
 orx-plate = { path = "plugins/plate" }
 orx-spring = { path = "plugins/spring" }

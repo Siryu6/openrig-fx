@@ -14,6 +14,11 @@
 //!   ratio per sample). Right for frequencies, rates and times: a sweep
 //!   from 100 Hz to 10 kHz spends as long in each octave. Falls back to
 //!   linear when a value is not strictly positive.
+//!
+//! [`Glide`] is for a control that arrives in steps while it is played,
+//! such as an expression pedal over MIDI (128 values): two one-pole lags
+//! in series, so each step becomes an S-curve with no corner and a run of
+//! steps a smooth line.
 
 /// How a parameter moves to a new value. Times are in milliseconds.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -208,6 +213,50 @@ impl Smoother {
     }
 }
 
+/// Critically damped glide: two equal one-pole lags in series.
+///
+/// A step of the target becomes `1 − (1 + t/τ)·e^(−t/τ)`: it leaves with
+/// no slope and arrives with none, so a stepped control (an expression
+/// pedal sending 128 values over MIDI) moves without the corners a linear
+/// ramp would put at each step. It reaches 26 % of a step after τ, 59 %
+/// after 2τ, 95 % after 4.74τ.
+#[derive(Debug, Clone, Copy)]
+pub struct Glide {
+    pole: f32,
+    first: f32,
+    second: f32,
+}
+
+impl Glide {
+    /// A glide at `value` with time constant `ms` for each lag
+    pub fn new(ms: f32, sample_rate: f32, value: f32) -> Self {
+        let samples = (ms * 0.001 * sample_rate).max(1.0);
+        let value = if value.is_finite() { value } else { 0.0 };
+        Self { pole: 1.0 - (-1.0 / samples).exp(), first: value, second: value }
+    }
+
+    /// Jump to `value` (ignored when not finite)
+    pub fn reset(&mut self, value: f32) {
+        if value.is_finite() {
+            self.first = value;
+            self.second = value;
+        }
+    }
+
+    /// Move toward `target` by one sample, and return the new value
+    #[inline]
+    pub fn next(&mut self, target: f32) -> f32 {
+        self.first = crate::math::flush_tiny(self.first + self.pole * (target - self.first));
+        self.second = crate::math::flush_tiny(self.second + self.pole * (self.first - self.second));
+        self.second
+    }
+
+    #[inline]
+    pub fn value(&self) -> f32 {
+        self.second
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -277,5 +326,28 @@ mod tests {
         s.set_target(f32::NAN);
         s.reset(f32::INFINITY);
         assert_eq!(s.next(), 0.5);
+    }
+
+    #[test]
+    fn glide_is_critically_damped() {
+        let ms = 5.0;
+        let mut g = Glide::new(ms, 48_000.0, 0.0);
+        let tau = 240.0;
+        let mut prev = 0.0;
+        let mut slopes = Vec::new();
+        for n in 1..=4800 {
+            let v = g.next(1.0);
+            let t = f64::from(n) / tau;
+            let expected = 1.0 - (1.0 + t) * (-t).exp();
+            assert!((f64::from(v) - expected).abs() < 3e-3, "{n}: {v} vs {expected}");
+            assert!(v >= prev && v <= 1.0, "no overshoot");
+            slopes.push(v - prev);
+            prev = v;
+        }
+        // Leaves with almost no slope, peaks near τ
+        let steepest = slopes.iter().cloned().fold(0.0, f32::max);
+        assert!(slopes[0] < 0.02 * steepest);
+        g.reset(0.25);
+        assert_eq!(g.next(0.25), 0.25);
     }
 }

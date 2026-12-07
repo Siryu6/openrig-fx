@@ -586,6 +586,11 @@ openrig:resonance
     rdfs:label "resonance" ;
     rdfs:comment "Filter resonance (Q)." .
 
+openrig:sweepPosition
+    a openrig:Role ;
+    rdfs:label "sweepPosition" ;
+    rdfs:comment "Meter: position of the sweep playing now, 0 at openrig:sweepLow to 1 at openrig:sweepHigh, after the plugin's smoothing or envelope." .
+
 openrig:Sine
     a openrig:Waveform ;
     rdfs:label "Sine" ;

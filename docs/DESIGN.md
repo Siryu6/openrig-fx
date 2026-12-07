@@ -238,7 +238,9 @@ every sample (`filter::allpass`, with an `f32` warp accurate to 2e-7
 below fs/4 so twelve stages can move per sample), the 4-point Hermite
 read of a delay line, the BBD compander (`bbd::Compander`), and a lamp
 lighting a photocell (`modulation::Lamp`: two lags, the filament's and
-the cell's).
+the cell's), the state variable filter swept every sample
+(`filter::swept`) and a critically damped glide for stepped controls
+(`smooth::Glide`).
 
 OR Chorus sweeps a 7 ms delay by up to 3 ms either side with a
 triangle LFO, read through the Hermite interpolator. Its BBD voicing is
@@ -288,6 +290,30 @@ the conductance swings over its whole range at 0.5 Hz but only 43 % of
 it at 10 Hz. That is the throb: the sweep jumps up, drifts down, and
 narrows as the speed goes up. The stereo version runs both channels
 through one lamp.
+
+OR Wah is the expression-pedal wah of the classic inductor pedals,
+modelled from the measured behaviour of the circuit rather than solved
+node by node: one band pass whose centre, Q and level follow the pedal.
+The centre moves in equal octaves from the heel frequency (350 Hz) to
+the toe (2.2 kHz); the Q is the resonance control in the middle of the
+travel, multiplied by `ratio^(1/2 - p)`, where the Vintage voicing's
+ratio of 4 gives the classic pedal's Q of 8 at the heel and 2 at the
+toe (J. O. Smith's fit of the Cry Baby's measured responses) and the
+Modern one's 1.5 keeps it nearly even. The peak's level grows as the
+square root of Q, tilted 3 to 4 dB toward the heel, which keeps a played
+chord within about 4 dB of the dry level along the whole travel; Modern
+adds the filter's low pass under the peak (-10.5 dB at DC) so the bass
+stays. The filter is `filter::swept::SweptSvf`, the TPT state variable
+filter with its warped frequency and damping given per sample in `f32`:
+its state is the integrators', so the centre can move every sample at
+any Q without zipper noise or blow-ups (it stays bounded at Q 50 swept
+at 2 kHz). The measured centre, Q and peak level match the designed
+curves within 1e-3 and 0.02 dB. The pedal position goes through
+`smooth::Glide`, two 6 ms one-pole lags in series: the 128 steps of a
+MIDI expression pedal sweep with no more energy above 6 kHz than a
+perfectly smooth pedal, 30 dB less than the bare steps, and a jump from
+heel to toe becomes an S-curve. The `sweep` meter reports the smoothed
+position for the host's sweep view.
 
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
@@ -355,7 +381,7 @@ both paths give the same per-lane results.
 ## Two families: basic and signature
 
 The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo,
-Chorus, Phaser, Vibe) are
+Chorus, Phaser, Vibe, Wah) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give
