@@ -10,6 +10,10 @@
 //! photocell, the sweep of the vibe pedals: the filament heats faster
 //! than it cools, its light grows steeply with its heat, and the cell's
 //! conductance follows the light quickly and lets go of it slowly.
+//!
+//! [`Rotor`] is a spinning mass driven toward a target speed: the horn and
+//! the drum of a rotary speaker, which take their time to speed up and to
+//! slow down, each at its own pace.
 
 /// Coefficient of a one-pole follower `y += a·(x − y)` reaching 1 − 1/e
 /// of a step after `ms`
@@ -119,11 +123,150 @@ impl Lamp {
     }
 }
 
+/// A rotor spun by a motor toward a target speed, with inertia.
+///
+/// The speed follows the target as a first-order system, as the rotors of
+/// rotary speakers are measured to (Herrera, Hanson and Abel, "Discrete
+/// time emulation of the Leslie speaker", AES 127th Convention, 2009): an
+/// exponential approach with one time constant while speeding up and
+/// another while slowing down. A speed change of `Δ` is 63 % done after
+/// the time constant and 95 % after three. Near a standstill a small
+/// constant deceleration takes over from the exponential tail, so a
+/// braked rotor comes to rest instead of creeping forever. The angle is
+/// kept in `f64` turns.
+#[derive(Debug, Clone, Copy)]
+pub struct Rotor {
+    /// Speed, turns per sample
+    speed: f64,
+    /// Angle, turns in [0, 1)
+    angle: f64,
+    /// Per-sample coefficients of the approach while speeding up and down
+    up: f64,
+    down: f64,
+    /// Smallest speed change per sample (turns per sample²)
+    floor: f64,
+    sample_rate: f64,
+}
+
+impl Rotor {
+    /// A rotor at rest, speeding up in `up_s` and slowing down in `down_s`
+    /// (time constants, seconds), with no floor deceleration
+    pub fn new(sample_rate: f64, up_s: f64, down_s: f64) -> Self {
+        let mut r = Self { speed: 0.0, angle: 0.0, up: 1.0, down: 1.0, floor: 0.0, sample_rate };
+        r.set_inertia(up_s, down_s);
+        r
+    }
+
+    /// Time constants while speeding up and slowing down, seconds
+    pub fn set_inertia(&mut self, up_s: f64, down_s: f64) {
+        let coef = |t: f64| if t.is_finite() && t > 0.0 { 1.0 - (-1.0 / (t * self.sample_rate)).exp() } else { 1.0 };
+        self.up = coef(up_s);
+        self.down = coef(down_s);
+    }
+
+    /// Deceleration that takes over near the target, Hz per second: the
+    /// speed changes by at least this much per second until it is there
+    pub fn set_floor(&mut self, hz_per_s: f64) {
+        let f = if hz_per_s.is_finite() { hz_per_s.max(0.0) } else { 0.0 };
+        self.floor = f / (self.sample_rate * self.sample_rate);
+    }
+
+    /// Spin at `hz` from now on, without a ramp
+    pub fn settle(&mut self, hz: f64) {
+        self.speed = Self::per_sample(hz, self.sample_rate);
+    }
+
+    /// Jump to `angle` turns
+    pub fn set_angle(&mut self, angle: f64) {
+        self.angle = if angle.is_finite() { angle.rem_euclid(1.0) } else { 0.0 };
+    }
+
+    /// Speed now, Hz
+    #[inline]
+    pub fn speed(&self) -> f64 {
+        self.speed * self.sample_rate
+    }
+
+    /// Angle now, turns in [0, 1)
+    #[inline]
+    pub fn angle(&self) -> f64 {
+        self.angle
+    }
+
+    /// The angle now, then one sample of spinning toward `target_hz`
+    #[inline]
+    pub fn next(&mut self, target_hz: f64) -> f64 {
+        let angle = self.angle;
+        let target = Self::per_sample(target_hz, self.sample_rate);
+        let diff = target - self.speed;
+        let coef = if target > self.speed { self.up } else { self.down };
+        let step = diff * coef;
+        self.speed += if step.abs() >= self.floor { step } else { diff.clamp(-self.floor, self.floor) };
+        self.angle += self.speed;
+        if self.angle >= 1.0 {
+            self.angle -= 1.0;
+        }
+        angle
+    }
+
+    #[inline]
+    fn per_sample(hz: f64, sample_rate: f64) -> f64 {
+        if hz.is_finite() && sample_rate > 0.0 { (hz / sample_rate).clamp(0.0, 0.25) } else { 0.0 }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const SR: f64 = 48_000.0;
+
+    #[test]
+    fn rotor_reaches_63_percent_after_its_time_constants() {
+        for (up, down) in [(0.2, 0.35), (2.5, 1.5)] {
+            let mut r = Rotor::new(SR, up, down);
+            r.settle(1.0);
+            // Speeding up from 1 to 7 Hz: 1 + 6·(1 − 1/e) after `up`
+            let n = (up * SR) as usize;
+            for _ in 0..n {
+                r.next(7.0);
+            }
+            let want = 1.0 + 6.0 * (1.0 - (-1.0f64).exp());
+            assert!((r.speed() - want).abs() < 2e-3, "up {up}: {} Hz, want {want}", r.speed());
+            r.settle(7.0);
+            for _ in 0..(down * SR) as usize {
+                r.next(1.0);
+            }
+            let want = 1.0 + 6.0 * (-1.0f64).exp();
+            assert!((r.speed() - want).abs() < 2e-3, "down {down}: {} Hz, want {want}", r.speed());
+        }
+    }
+
+    #[test]
+    fn rotor_turns_at_its_speed() {
+        let mut r = Rotor::new(SR, 0.1, 0.1);
+        r.settle(6.5);
+        // 2 s at 6.5 Hz: 13 turns, the angle back where it started
+        for _ in 0..96_000 {
+            r.next(6.5);
+        }
+        let err = (r.angle() + 0.5).rem_euclid(1.0) - 0.5;
+        assert!(err.abs() < 1e-9, "{err}");
+    }
+
+    #[test]
+    fn braked_rotor_comes_to_rest() {
+        let mut r = Rotor::new(SR, 0.3, 1.5);
+        r.set_floor(0.1);
+        r.settle(0.7);
+        for _ in 0..(6.0 * SR) as usize {
+            r.next(0.0);
+        }
+        assert_eq!(r.speed(), 0.0);
+        let angle = r.angle();
+        r.next(0.0);
+        assert_eq!(r.angle(), angle);
+    }
 
     /// Samples from the first crossing of `from` to the first of `to`
     fn crossing_time(x: &[f32], from: f32, to: f32) -> usize {

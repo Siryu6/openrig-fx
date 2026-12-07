@@ -25,6 +25,7 @@ body:
         - OR Black Dist
         - OR Drop
         - OR Splinter
+        - OR Rotary
         - Several, or the build
     validations:
       required: true

@@ -13,10 +13,13 @@
 //!   (phasers, phase-shift vibratos).
 //! - [`swept::SweptSvf`]: the SVF with its frequency and Q given per
 //!   sample in `f32` (wahs, envelope filters).
+//! - [`crossover::Crossover`]: fourth-order Linkwitz-Riley split into two
+//!   bands that sum back flat (two-way speakers).
 
 pub mod allpass;
 pub mod bank;
 pub mod biquad;
+pub mod crossover;
 pub mod onepole;
 pub mod svf;
 pub mod swept;

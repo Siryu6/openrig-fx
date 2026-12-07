@@ -370,6 +370,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-rotary"
+version = "0.3.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-rotary-lv2"
+version = "0.3.0"
+dependencies = [
+ "orx-lv2",
+ "orx-rotary",
+]
+
+[[package]]
 name = "orx-run"
 version = "0.3.0"
 dependencies = [
@@ -446,6 +464,7 @@ dependencies = [
  "orx-phaser",
  "orx-plate",
  "orx-plugin",
+ "orx-rotary",
  "orx-splinter",
  "orx-spring",
  "orx-tremolo",

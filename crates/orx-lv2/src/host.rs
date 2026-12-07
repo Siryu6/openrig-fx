@@ -228,11 +228,11 @@ impl Instance<'_> {
         self.audio(|p| matches!(p, PortKind::AudioIn), k)
     }
 
-    /// The `k`-th audio output buffer (the input's when in place)
+    /// The `k`-th audio output buffer (the input's of the same rank when
+    /// in place; an output without one has its own, as in `connect`)
     pub fn output(&mut self, k: usize) -> &mut [f32] {
-        if self.in_place {
-            let n = self.info.audio_inputs();
-            return self.input(k.min(n.saturating_sub(1)));
+        if self.in_place && k < self.info.audio_inputs() {
+            return self.input(k);
         }
         self.audio(|p| matches!(p, PortKind::AudioOut), k)
     }
