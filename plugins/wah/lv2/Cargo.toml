@@ -1,0 +1,21 @@
+[package]
+name = "orx-wah-lv2"
+description = "OR Wah as an LV2 bundle (or-wah.lv2)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "or_wah"
+crate-type = ["cdylib"]
+
+[dependencies]
+orx-lv2.workspace = true
+orx-wah.workspace = true
+
+[lints]
+workspace = true

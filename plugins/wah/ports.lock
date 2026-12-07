@@ -1,0 +1,11 @@
+# Port lock of https://openrig.eu/plugins/wah: append only, never edit a line
+0 in audio-in
+1 out audio-out
+2 pedal control-in
+3 voicing control-in
+4 heel control-in
+5 toe control-in
+6 resonance control-in
+7 output control-in
+8 enabled enabled
+9 sweep control-out

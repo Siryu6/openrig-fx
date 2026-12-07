@@ -294,6 +294,37 @@ patterns fall on whole cells (48 for steps of 1/16 and triplets of
 width, keeping the lowest level, the highest source and the speed of
 the first cell.
 
+### The sweep
+
+`openrig:SweepView` is the view of a wah, an envelope filter or an
+auto-wah: a resonant filter whose frequency moves between two ends. A
+host draws it from these ports:
+
+| Role | Needed | Use |
+|---|---|---|
+| `openrig:sweepLow` | yes | Frequency at the start of the sweep (heel down, or no envelope), Hz |
+| `openrig:sweepHigh` | yes | Frequency at the end of the sweep (toe down, or a full envelope), Hz |
+| `openrig:pedalPosition` | one of the two | The pedal's position: what a host's expression pedal drives |
+| `openrig:sweepPosition` | one of the two | Meter: where the sweep is now |
+| `openrig:resonance` | no | Height and width of the peak (cookbook Q) |
+
+**Drawing.** On a logarithmic frequency axis, the sweep is a band from
+the low to the high frequency, and the filter now a peak at
+`f = low·(high/low)^p`: `p` is the `openrig:sweepPosition` meter when
+the plugin has one, else the `openrig:pedalPosition` port on its range
+mapped to 0 to 1. The peak is a cookbook band pass of Q
+`openrig:resonance` (0.707 without it), a picture of where the filter
+is rather than its exact response: a wah's Q and level change along
+the sweep. A high frequency below the low one is valid: the sweep runs
+downward.
+
+**Expression pedal.** A host with an expression pedal (a MIDI CC, an
+analog input) assigns it to the `openrig:pedalPosition` port when the
+block is added, heel down at the minimum of the range and toe down at
+the maximum, as floor units assign their first expression pedal to a
+wah. The plugin smooths the position itself, so the host sends values
+as they arrive (the 128 steps of a MIDI CC) without ramping them.
+
 ## Roles
 
 Instances of `openrig:Role`, the values of `openrig:role`. A role says
@@ -347,6 +378,7 @@ control outputs; the others on control inputs.
 | `openrig:sweepLow` | Filter frequency at the heel, Hz. |
 | `openrig:sweepHigh` | Filter frequency at the toe, Hz. |
 | `openrig:resonance` | Filter resonance (Q). |
+| `openrig:sweepPosition` | Meter: position of the sweep playing now, 0 at openrig:sweepLow to 1 at openrig:sweepHigh, after the plugin's smoothing or envelope. |
 
 ### Input calibration
 

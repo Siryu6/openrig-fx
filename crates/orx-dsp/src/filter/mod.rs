@@ -11,12 +11,15 @@
 //! - [`bank::SvfBank`]: many SVFs side by side, vectorised (filter banks).
 //! - [`allpass::Allpass1`]: TPT first-order all-pass, swept every sample
 //!   (phasers, phase-shift vibratos).
+//! - [`swept::SweptSvf`]: the SVF with its frequency and Q given per
+//!   sample in `f32` (wahs, envelope filters).
 
 pub mod allpass;
 pub mod bank;
 pub mod biquad;
 pub mod onepole;
 pub mod svf;
+pub mod swept;
 
 /// Response shapes shared by the biquad and the SVF
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

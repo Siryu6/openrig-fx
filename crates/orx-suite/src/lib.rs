@@ -136,6 +136,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-vibe"],
         plugins: &[Entry::of::<orx_vibe::Mono>(), Entry::of::<orx_vibe::Stereo>()],
     },
+    BundleDef {
+        name: "or-wah",
+        package: "orx-wah-lv2",
+        lib: "or_wah",
+        tests: &["orx-wah"],
+        plugins: &[Entry::of::<orx_wah::Wah>()],
+    },
 ];
 
 /// Every plugin of the suite

@@ -134,10 +134,11 @@ pub enum Role {
     SweepLow,
     SweepHigh,
     Resonance,
+    SweepPosition,
 }
 
 impl Role {
-    pub const ALL: [Role; 45] = [
+    pub const ALL: [Role; 46] = [
         Role::Mix,
         Role::WetLevel,
         Role::InputGain,
@@ -183,6 +184,7 @@ impl Role {
         Role::SweepLow,
         Role::SweepHigh,
         Role::Resonance,
+        Role::SweepPosition,
     ];
 
     /// Local name (lower camel case: roles are individuals, not classes)
@@ -233,6 +235,7 @@ impl Role {
             Role::SweepLow => "sweepLow",
             Role::SweepHigh => "sweepHigh",
             Role::Resonance => "resonance",
+            Role::SweepPosition => "sweepPosition",
         }
     }
 
@@ -300,6 +303,9 @@ impl Role {
             Role::SweepLow => "Filter frequency at the heel, Hz.",
             Role::SweepHigh => "Filter frequency at the toe, Hz.",
             Role::Resonance => "Filter resonance (Q).",
+            Role::SweepPosition => {
+                "Meter: position of the sweep playing now, 0 at openrig:sweepLow to 1 at openrig:sweepHigh, after the plugin's smoothing or envelope."
+            }
         }
     }
 }
