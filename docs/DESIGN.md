@@ -25,6 +25,10 @@ parameter sanitising (NaN, range, integer, choice), flush-to-zero, a
 click-free 10 ms bypass on the `lv2:enabled` port with the dry signal
 delayed by the reported latency, recovery from non-finite output (silence
 and a reset, counted), latency reporting and rate-limited view streams.
+The latency port gives the latency after the run, so a mode that changes
+it (the flanger's thru-zero, the Drop's Tight and Quality) reports the new
+value from the run its crossfade starts in: a host compensating the other
+paths fades along with the plugin, in step.
 Because the wrappers are thin, "the LV2 plugin sounds like the tests" is
 checked rather than hoped: the tremolo's tests compare the C ABI output
 with the runner's, and the OpenRig host check compares OpenRig's effect

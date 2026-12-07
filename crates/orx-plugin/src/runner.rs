@@ -388,10 +388,13 @@ impl<P: Plugin> Runner<P> {
         }
 
         self.event_count = 0;
+        // The latency after this run: a mode change made in it is reported
+        // from the run its crossfade starts in, so the host's compensation
+        // fades in step with it
         if let Some(i) = self.latency_port
             && let Some(v) = self.meters.get_mut(i)
         {
-            *v = latency as f32;
+            *v = self.plugin.latency() as f32;
         }
     }
 }
