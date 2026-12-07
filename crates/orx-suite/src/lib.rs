@@ -150,6 +150,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-flanger"],
         plugins: &[Entry::of::<orx_flanger::Mono>(), Entry::of::<orx_flanger::Stereo>()],
     },
+    BundleDef {
+        name: "or-ambient",
+        package: "orx-ambient-lv2",
+        lib: "or_ambient",
+        tests: &["orx-ambient"],
+        plugins: &[Entry::of::<orx_ambient::Shimmer>(), Entry::of::<orx_ambient::Swell>()],
+    },
 ];
 
 /// Every plugin of the suite

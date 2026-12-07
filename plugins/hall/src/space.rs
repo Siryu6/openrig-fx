@@ -9,12 +9,12 @@
 //! the left's moved a little later, so the two sides do not line up.
 //! The late reverb starts as the reflections thin out.
 
+use orx_dsp::fdn::{TankSpace, lines};
+
 /// Taps of the early reflections per side
 pub(crate) const TAPS: usize = 8;
-/// Input all-passes per side
-pub(crate) const DIFFUSERS: usize = 4;
-/// Lines of the late reverb
-pub(crate) const LINES: usize = 8;
+/// Largest size, as a factor
+pub(crate) const MAX_SIZE: f64 = 1.5;
 
 /// One space
 pub(crate) struct Space {
@@ -24,31 +24,11 @@ pub(crate) struct Space {
     pub(crate) right_stretch: f64,
     /// The late reverb starts this long after the pre-delay, ms
     pub(crate) late_ms: f64,
-    /// Input all-passes, ms (the right side's are 13 % longer)
-    pub(crate) diffusers: [f64; DIFFUSERS],
-    /// Gain of the input all-passes
-    pub(crate) diffusion: f32,
-    /// Lines of the late reverb, ms
-    pub(crate) lines: [f64; LINES],
-    /// Largest excursion of the line modulation at 100 %, ms
-    pub(crate) excursion_ms: f64,
+    /// The late reverb: input diffusion, lines and their modulation
+    pub(crate) tank: TankSpace,
     /// Output level: a bigger space builds slower, so its reverb comes
     /// up to the same loudness on a played note
     pub(crate) level: f32,
-}
-
-/// Line lengths relative to a space's mean: spread over about an octave,
-/// none a simple ratio of another, so their echoes never pile up
-const SPREAD: [f64; LINES] = [0.617, 0.703, 0.781, 0.869, 0.953, 1.061, 1.171, 1.297];
-
-const fn lines(mean_ms: f64) -> [f64; LINES] {
-    let mut l = [0.0; LINES];
-    let mut i = 0;
-    while i < LINES {
-        l[i] = SPREAD[i] * mean_ms;
-        i += 1;
-    }
-    l
 }
 
 pub(crate) const ROOM: Space = Space {
@@ -64,10 +44,7 @@ pub(crate) const ROOM: Space = Space {
     ],
     right_stretch: 1.083,
     late_ms: 10.0,
-    diffusers: [1.1, 1.7, 2.9, 4.3],
-    diffusion: 0.70,
-    lines: lines(24.0),
-    excursion_ms: 0.35,
+    tank: TankSpace { diffusers: [1.1, 1.7, 2.9, 4.3], diffusion: 0.70, lines: lines(24.0), excursion_ms: 0.35 },
     level: 0.9,
 };
 
@@ -84,10 +61,7 @@ pub(crate) const HALL: Space = Space {
     ],
     right_stretch: 1.071,
     late_ms: 22.0,
-    diffusers: [1.5, 2.3, 4.1, 6.2],
-    diffusion: 0.65,
-    lines: lines(52.0),
-    excursion_ms: 0.6,
+    tank: TankSpace { diffusers: [1.5, 2.3, 4.1, 6.2], diffusion: 0.65, lines: lines(52.0), excursion_ms: 0.6 },
     level: 1.15,
 };
 
@@ -104,26 +78,16 @@ pub(crate) const CATHEDRAL: Space = Space {
     ],
     right_stretch: 1.059,
     late_ms: 40.0,
-    diffusers: [2.1, 3.3, 5.7, 8.9],
-    diffusion: 0.62,
-    lines: lines(88.0),
-    excursion_ms: 0.9,
+    tank: TankSpace { diffusers: [2.1, 3.3, 5.7, 8.9], diffusion: 0.62, lines: lines(88.0), excursion_ms: 0.9 },
     level: 1.45,
 };
 
 pub(crate) const SPACES: [Space; 3] = [ROOM, HALL, CATHEDRAL];
 
+/// The late reverbs of the spaces, in the same order
+pub(crate) const TANKS: [TankSpace; 3] = [ROOM.tank, HALL.tank, CATHEDRAL.tank];
+
 /// Longest early reflection of any space at size 100 %, ms
 pub(crate) fn longest_tap_ms() -> f64 {
     SPACES.iter().flat_map(|s| s.taps.iter().map(move |t| t.0 * s.right_stretch)).fold(0.0, f64::max)
-}
-
-/// Longest late line of any space at size 100 %, ms
-pub(crate) fn longest_line_ms() -> f64 {
-    SPACES.iter().flat_map(|s| s.lines).fold(0.0, f64::max)
-}
-
-/// Largest excursion of any space, ms
-pub(crate) fn largest_excursion_ms() -> f64 {
-    SPACES.iter().map(|s| s.excursion_ms).fold(0.0, f64::max)
 }

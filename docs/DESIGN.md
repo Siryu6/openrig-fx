@@ -152,7 +152,7 @@ resampled and spliced. This is an engineering reading of the published
 titles and abstracts, not a legal opinion; the claims should be read by
 someone qualified before any commercial release.
 
-The method in brief (`plugins/drop/src/shifter.rs`):
+The method in brief (`orx_dsp::pitch`, shared with OR Shimmer):
 
 - The period is the shortest lag of the normalised autocorrelation, on
   a copy decimated to about 12 kHz, within 90 % of the best one, up to
@@ -229,6 +229,61 @@ abruptly (a bare ramp left a -45 dB kink at its end). A change of space
 fades the reverb and the late input out over 25 ms, empties the
 network and fades the new space in: the old tail is cut, as on
 hardware reverbs, and the emptied lines fill from silence.
+
+OR Shimmer and OR Swell (`plugins/ambient`) are one reverb with two
+uses, built on OR Hall's network and OR Drop's shifter, both moved to
+`orx_dsp` for it (`fdn::Tank` and `pitch::Shifter`; Hall and Drop render
+bit for bit as before). The space sits between Hall's hall and its
+cathedral, with no early reflections: the ambient parts want the bloom,
+not the room.
+
+OR Shimmer puts the shifter inside the loop: two of the eight lines
+pass through a Quality-mode shifter (14 ms, the cleanest splices), and
+the line's output becomes `cos·line + sin·shifted` of the shimmer
+amount, equal power since the two are different pitches. On every pass
+part of the tail moves by the interval, so a note climbs octave after
+octave as it fades. The shifter's latency only lengthens the loop: the
+two lines are read that much earlier, and at 0 % the loop is exactly
+the plain reverb (the measured T60 within 5 % of the setting).
+
+What keeps the loop clean and stable:
+
+- The shifter's read head does not filter, so an octave up of anything
+  above a quarter of the sample rate would fold back. What enters it is
+  band-limited by an eighth-order Butterworth low pass at a fifth of the
+  sample rate (and a high pass at 80 Hz, so an octave down does not pile
+  up rumble): an 18 kHz note shifted up at 100 % leaves its fold at
+  12 kHz more than 60 dB under the tail.
+- The decay's absorbent filters act on every pass, and Tone damps the
+  highs further, so each octave up decays faster than the one below:
+  the climb fades out on its own rather than piling up at the top.
+- A peak limiter on the shifted signal (2.0, 100 ms release) catches
+  what a resonance could build. At 100 % and a 30 s decay, 30 s of
+  loud noise settle to a steady level within 1.5 dB and the tail then
+  falls by more than 3 dB every 2.5 s, at each interval.
+- A change of interval glides (0.1 s per octave) instead of switching
+  the splice mid-grain.
+
+The octave is the clean interval: the splices fall on whole periods of
+both pitches, and the shifted line stands more than 30 dB above its
+neighbours 25 to 40 Hz away. A fifth splices less cleanly and spreads
+by a few hertz; it is there for the classic fifth-and-octave pads, not
+as the default.
+
+OR Swell feeds the same reverb through an envelope (the auto-swell of
+slow-attack pedals). A peak follower (instant attack, 30 ms release)
+and a slow average of it (150 ms) watch the input: a note starts a
+swell when its peak passes the threshold (-20 dBFS at no sensitivity,
+-70 dBFS at full) and stands 6 dB above what was ringing; the detector
+re-arms once the peak settles within 3 dB or goes quiet, so one pick
+never triggers twice. The level rises as `sin²(π/2·t/T)`, no step at
+either end, half at half the rise time and full at the rise time (the
+tests read it back within 3 %); over a ringing note it first dips to
+silence in 3 ms. After 80 ms below the threshold it closes over
+100 ms. On Reverb only what feeds the reverb swells and the dry pick
+keeps its attack; on All the dry note swells too (a 20 ms crossfade
+between the two), like a volume pedal rolled up. Both plugins ring out
+on bypass, like OR Hall.
 
 The modulation effects share their bricks in `orx_dsp`: the LFO
 shapes and the `f64` phasor (`lfo`), a one-pole lag with its own rise
@@ -416,8 +471,8 @@ both paths give the same per-lane results.
 
 ## Two families: basic and signature
 
-The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo,
-Chorus, Phaser, Vibe, Wah, Flanger) are
+The basic plugins (Echo, Plate, Spring, Hall, Shimmer, Swell, EQ, Drive,
+Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

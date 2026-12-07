@@ -76,6 +76,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
+name = "orx-ambient"
+version = "0.2.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-ambient-lv2"
+version = "0.2.0"
+dependencies = [
+ "orx-ambient",
+ "orx-lv2",
+]
+
+[[package]]
 name = "orx-black-dist"
 version = "0.2.0"
 dependencies = [
@@ -394,6 +412,7 @@ dependencies = [
 name = "orx-suite"
 version = "0.2.0"
 dependencies = [
+ "orx-ambient",
  "orx-black-dist",
  "orx-chorus",
  "orx-comp",

@@ -13,7 +13,7 @@
 //!   on the same lines past the pre-delay, scaled by the size; the late
 //!   reverb is fed from a tap where the reflections thin out.
 //! - The late reverb is an eight-line feedback delay network (see
-//!   [`tank`]) with the decay in seconds for three bands, which is also
+//!   `orx_dsp::fdn`) with the decay in seconds for three bands, which is also
 //!   what a host draws as the decay curve view.
 //! - Size scales the reflections and the lines (50 to 150 %), gliding
 //!   over a second; the decay time stays as set.
@@ -32,7 +32,6 @@
 mod hall;
 mod info;
 mod space;
-mod tank;
 
 pub use hall::Hall;
 pub use info::{HALL, MAX_DECAY_S, MAX_PREDELAY_MS, MAX_SIZE, MIN_DECAY_S, MIN_SIZE};
