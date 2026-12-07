@@ -58,6 +58,9 @@ pub struct Runner<P: Plugin> {
     fade: Fade,
     /// Bypassed and faded out: the plugin is not running
     idle: bool,
+    /// Nothing processed since `activate`: the next run starts in the
+    /// bypass state the host set, without a fade
+    fresh: bool,
     /// Dry signal per output, delayed by the latency (when the plugin may
     /// report any)
     dry: Box<[DelayLine]>,
@@ -123,6 +126,7 @@ impl<P: Plugin> Runner<P> {
             latency_port: info.ports.iter().position(|p| matches!(p.kind, PortKind::Latency)),
             fade: Fade::new(fade_len, true),
             idle: false,
+            fresh: true,
             dry,
             gains: alloc::zeroed(config.max_block),
             trail_input: alloc::from_fn(trail_inputs, |_| alloc::zeroed(config.max_block)),
@@ -154,10 +158,8 @@ impl<P: Plugin> Runner<P> {
         for d in self.dry.iter_mut() {
             d.reset();
         }
-        let on = self.enabled_port.is_none_or(|i| self.params.get(i).is_some_and(|v| *v >= 0.5));
-        self.fade.set(on);
-        self.fade.finish();
-        self.idle = !on;
+        self.settle(self.enabled());
+        self.fresh = true;
         self.restart_trail();
         self.event_count = 0;
         self.countdown.fill(0);
@@ -212,6 +214,18 @@ impl<P: Plugin> Runner<P> {
         self.plugin.latency()
     }
 
+    /// The `lv2:enabled` port (always on without one)
+    fn enabled(&self) -> bool {
+        self.enabled_port.is_none_or(|i| self.params.get(i).is_some_and(|v| *v >= 0.5))
+    }
+
+    /// Jump to enabled or bypassed, no fade (nothing to fade from)
+    fn settle(&mut self, on: bool) {
+        self.fade.set(on);
+        self.fade.finish();
+        self.idle = !on;
+    }
+
     /// Bypassed and no longer running the plugin (for trails: rung out)
     pub fn is_idle(&self) -> bool {
         self.idle
@@ -242,7 +256,13 @@ impl<P: Plugin> Runner<P> {
             .map(|s| s.len())
             .chain(outputs.iter().take(n_out).map(|s| s.len()))
             .fold(frames, usize::min);
-        let enabled = self.enabled_port.is_none_or(|i| self.params.get(i).is_some_and(|v| *v >= 0.5));
+        let enabled = self.enabled();
+        // Hosts may write the port only after `activate` (jalv, a block
+        // loaded bypassed): no sound left yet, so no fade
+        if self.fresh {
+            self.fresh = false;
+            self.settle(enabled);
+        }
         let latency = self.plugin.latency() as usize;
 
         let mut start = 0;

@@ -185,6 +185,27 @@ fn bypass_fades() {
 }
 
 #[test]
+fn first_run_starts_in_the_state_the_host_set() {
+    // A host may write lv2:enabled only once the plugin is activated (jalv,
+    // OpenRig loading a bypassed block): nothing has been output yet, so
+    // the first run starts bypassed or enabled at once, without a fade
+    let input = vec![1.0; 2000];
+    for on in [false, true] {
+        let mut r = Runner::<Delay>::new(Config { sample_rate: 48_000.0, max_block: 128 });
+        r.set_param(2, 0.0); // wet is silence
+        r.set_param(5, if on { 0.0 } else { 1.0 });
+        r.activate();
+        r.set_param(5, if on { 1.0 } else { 0.0 });
+        let out = run(&mut r, &input, 128, &mut NoStreams);
+        let expected = if on { 0.0 } else { 1.0 };
+        for (i, y) in out.iter().enumerate() {
+            assert_eq!(*y, if i < DELAY { 0.0 } else { expected }, "enabled {on}, frame {i}");
+        }
+        assert_eq!(r.is_idle(), !on);
+    }
+}
+
+#[test]
 fn non_finite_output_is_silenced() {
     let mut r = Runner::<Delay>::new(Config { sample_rate: 48_000.0, max_block: 64 });
     r.activate();
