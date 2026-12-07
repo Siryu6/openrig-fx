@@ -10,6 +10,7 @@ use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::lfo::Phasor;
 use orx_dsp::math::sin_turns;
 use orx_dsp::reader::{Motion, Reader};
+use orx_dsp::reverb::{SILENCE, mix_gains};
 use orx_dsp::xfade::Fade;
 use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
 
@@ -24,8 +25,6 @@ const FREEZE_MS: f64 = 60.0;
 /// Rates of the two modulated all-passes, Hz: close but unrelated, so the
 /// movement never repeats audibly
 const MOD_HZ: [f64; 2] = [0.83, 1.07];
-/// What the tank writes below this level counts as silence (−100 dBFS)
-const SILENCE: f32 = 1e-5;
 
 #[derive(Debug, Clone, Copy)]
 struct Ix {
@@ -66,13 +65,6 @@ fn param(info: &PluginInfo, index: usize) -> Param {
         Some(PortKind::Param(p)) => p,
         _ => Param::float(0.0, 0.0, 1.0),
     }
-}
-
-/// Dry and wet gains for a mix of `m` (0 to 1): the dry signal stays at
-/// unity up to the middle, the reverb reaches unity there
-#[inline]
-fn mix_gains(m: f32) -> (f32, f32) {
-    ((2.0 * (1.0 - m)).min(1.0), (2.0 * m).min(1.0))
 }
 
 /// Smoothed controls, in the order they are read from the ports
