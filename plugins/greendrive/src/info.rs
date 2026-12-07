@@ -87,6 +87,7 @@ pub static GREEN_DRIVE: PluginInfo = PluginInfo {
             Param::float(5.0, 5.0, 700.0).unit(Unit::Hz).log().smooth(Smoothing::Multiplicative { ms: 30.0 }),
         )
         .comment("OpenRig: a 12 dB/octave high pass before the clipping, from 5 Hz (out of the way) to 700 Hz. Around 150 to 300 Hz in front of a high-gain amp, it keeps palm mutes tight."),
+        Port::input_calibration(),
     ],
     presets: PRESETS,
     view: None,

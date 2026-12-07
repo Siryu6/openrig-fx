@@ -89,6 +89,7 @@ pub enum Role {
     OutputGain,
     InputLevel,
     OutputLevel,
+    InputCalibration,
     // Modulation
     LfoRate,
     LfoDepth,
@@ -136,13 +137,14 @@ pub enum Role {
 }
 
 impl Role {
-    pub const ALL: [Role; 44] = [
+    pub const ALL: [Role; 45] = [
         Role::Mix,
         Role::WetLevel,
         Role::InputGain,
         Role::OutputGain,
         Role::InputLevel,
         Role::OutputLevel,
+        Role::InputCalibration,
         Role::LfoRate,
         Role::LfoDepth,
         Role::LfoShape,
@@ -192,6 +194,7 @@ impl Role {
             Role::OutputGain => "outputGain",
             Role::InputLevel => "inputLevel",
             Role::OutputLevel => "outputLevel",
+            Role::InputCalibration => "inputCalibration",
             Role::LfoRate => "lfoRate",
             Role::LfoDepth => "lfoDepth",
             Role::LfoShape => "lfoShape",
@@ -244,6 +247,9 @@ impl Role {
             Role::OutputGain => "Gain applied after the effect, dB.",
             Role::InputLevel => "Meter: input level, dBFS.",
             Role::OutputLevel => "Meter: output level, dBFS.",
+            Role::InputCalibration => {
+                "Analog level, dBu, of a full-scale sine at the audio interface's input (the interface's maximum input level). Set by the host from its own calibration, not shown as a control; a plugin modelling a circuit in volts drives it that much harder or softer and compensates its output."
+            }
             Role::LfoRate => "LFO frequency, Hz.",
             Role::LfoDepth => {
                 "Modulation depth. The minimum of the range is no modulation, the maximum is full modulation."

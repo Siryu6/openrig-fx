@@ -23,6 +23,7 @@
 //! random parameter automation; a plugin declares `hard_rt` only when it
 //! passes.
 
+pub mod calibration;
 pub mod desc;
 pub mod dynamic;
 pub mod process;

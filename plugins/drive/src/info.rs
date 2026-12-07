@@ -89,6 +89,7 @@ pub static DRIVE: PluginInfo = PluginInfo {
         )
         .comment("Output level; 0 dB is about the bypassed level at the middle of Drive, except for the boost, whose Drive is its gain."),
         Port::enabled(),
+        Port::input_calibration(),
     ],
     presets: PRESETS,
     view: None,

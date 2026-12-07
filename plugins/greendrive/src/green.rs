@@ -4,6 +4,7 @@ use crate::circuit::Circuit;
 use crate::info::{GREEN_DRIVE, Voicing};
 use orx_dsp::Smoother;
 use orx_dsp::math::db_to_gain;
+use orx_plugin::calibration::{self, InputCalibration};
 use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
 
 /// Output gain matching the circuit to the bypassed level at the middle
@@ -18,6 +19,7 @@ struct Ix {
     level: usize,
     voicing: usize,
     tight: usize,
+    calibration: usize,
 }
 
 fn smoother(index: usize, sample_rate: f64) -> Smoother {
@@ -35,6 +37,7 @@ pub struct GreenDrive {
     tone: Smoother,
     level: Smoother,
     tight: Smoother,
+    calibration: InputCalibration,
     voicing: Voicing,
     circuit: Circuit,
     fresh: bool,
@@ -45,7 +48,14 @@ impl Plugin for GreenDrive {
 
     fn new(config: &Config) -> Self {
         let i = |s: &str| GREEN_DRIVE.port_index(s).unwrap_or(usize::MAX);
-        let ix = Ix { drive: i("drive"), tone: i("tone"), level: i("level"), voicing: i("voicing"), tight: i("tight") };
+        let ix = Ix {
+            drive: i("drive"),
+            tone: i("tone"),
+            level: i("level"),
+            voicing: i("voicing"),
+            tight: i("tight"),
+            calibration: i(calibration::SYMBOL),
+        };
         let sr = config.sample_rate;
         Self {
             ix,
@@ -53,6 +63,7 @@ impl Plugin for GreenDrive {
             tone: smoother(ix.tone, sr),
             level: smoother(ix.level, sr),
             tight: smoother(ix.tight, sr),
+            calibration: InputCalibration::new(sr),
             voicing: Voicing::Classic,
             circuit: Circuit::new(sr),
             fresh: true,
@@ -67,6 +78,7 @@ impl Plugin for GreenDrive {
         let ix = self.ix;
         let (drive, tone, level) = (ctx.params.get(ix.drive), ctx.params.get(ix.tone), ctx.params.get(ix.level));
         let tight = ctx.params.get(ix.tight);
+        let calibration = ctx.params.get(ix.calibration);
         let voicing = Voicing::from_value(ctx.params.int(ix.voicing));
         if self.fresh {
             self.fresh = false;
@@ -74,6 +86,7 @@ impl Plugin for GreenDrive {
             self.tone.reset(tone);
             self.level.reset(level);
             self.tight.reset(tight);
+            self.calibration.reset(calibration);
             self.circuit.reset();
             self.circuit.set_tight(tight);
             self.circuit.set_drive(0.01 * drive);
@@ -83,6 +96,7 @@ impl Plugin for GreenDrive {
             self.tone.set_target(tone);
             self.level.set_target(level);
             self.tight.set_target(tight);
+            self.calibration.set_target(calibration);
         }
         if voicing != self.voicing {
             self.voicing = voicing;
@@ -103,7 +117,9 @@ impl Plugin for GreenDrive {
                 self.circuit.set_tight(self.tight.next());
             }
             let gain = db_to_gain(MAKEUP_DB + self.level.next());
-            *y = self.circuit.process(*x) * gain;
+            // Into volts and back: exactly 1 and 1 when uncalibrated
+            let (volts, back) = self.calibration.next();
+            *y = self.circuit.process(*x * volts) * (gain * back);
         }
     }
 }

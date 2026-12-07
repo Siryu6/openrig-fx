@@ -3,7 +3,7 @@
 
 use orx_plugin::desc::{ParamKind, PluginInfo, PortKind, Unit};
 use orx_plugin::dynamic::Entry;
-use orx_plugin::view::{self, CurveShape, Value};
+use orx_plugin::view::{self, CurveShape, Role, Value};
 use std::fmt::Write as _;
 
 const PREFIXES: &str = "\
@@ -293,6 +293,10 @@ fn port(index: usize, p: &orx_plugin::Port, order: Option<usize>) -> String {
             }
             if param.log {
                 pp.push("pprops:logarithmic");
+            }
+            if param.role == Some(Role::InputCalibration) {
+                // The host sets it from its own calibration
+                pp.push("pprops:notOnGUI");
             }
             if !pp.is_empty() {
                 props.push(format!("lv2:portProperty {}", pp.join(" , ")));

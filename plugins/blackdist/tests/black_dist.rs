@@ -7,6 +7,7 @@
 use orx_black_dist::circuit;
 use orx_black_dist::{BLACK_DIST, BlackDist, MAKEUP_DB, Voicing};
 use orx_plugin::Config;
+use orx_plugin::calibration;
 use orx_plugin::process::NoStreams;
 use orx_plugin::runner::Runner;
 use orx_test::{metrics, signal};
@@ -325,7 +326,7 @@ fn automate(r: &mut Runner<BlackDist>, start: usize) {
         return;
     }
     let k = start / 960;
-    for (j, symbol) in ["distortion", "tone", "level"].iter().enumerate() {
+    for (j, symbol) in ["distortion", "tone", "level", "input_level"].iter().enumerate() {
         let p = BLACK_DIST.ports[at(symbol)].as_param().expect("param");
         let t = ((k * 7 + j * 3) % 11) as f32 / 10.0;
         r.set_param(at(symbol), p.min + (p.max - p.min) * t);
@@ -360,7 +361,8 @@ fn changes_do_not_click() {
     // a smooth sine
     let freq = 221.25;
     type Case = (&'static [(&'static str, f32)], (&'static str, f32));
-    let cases: [Case; 6] = [
+    let cases: [Case; 7] = [
+        (&[("distortion", 0.0)], ("input_level", 12.0)),
         (&[("distortion", 0.0)], ("distortion", 100.0)),
         (&[("tone", 0.0)], ("tone", 100.0)),
         (&[("level", -24.0)], ("level", 12.0)),
@@ -382,6 +384,29 @@ fn changes_do_not_click() {
     }
 }
 
+/// The calibration 6 dB up is twice the volts into the circuit with the
+/// output scaled back: the same as twice the input, halved. A quiet,
+/// clean note keeps its level; a louder one clips harder.
+#[test]
+fn calibration_drives_the_circuit_harder() {
+    let default = calibration::DEFAULT_DBU;
+    let up = default + 20.0 * 2f32.log10();
+    let input = guitar(48_000);
+    let doubled: Vec<f32> = input.iter().map(|x| 2.0 * x).collect();
+    let calibrated = render(&input, &[("input_level", up)], 128);
+    let reference: Vec<f32> = render(&doubled, &[], 128).iter().map(|y| 0.5 * y).collect();
+    let error = metrics::max_diff(&calibrated, &reference) / metrics::peak(&reference);
+    assert!(error < 1e-4, "{error}");
+
+    let clean = |level: f32| metrics::db(metrics::rms(&steady(1000, 0.0002, &[("input_level", level)])));
+    let gap = clean(up) - clean(default);
+    assert!(gap.abs() < 0.1, "clean level moved {gap} dB");
+
+    let distortion = |level: f32| thd(&steady(220, 0.002, &[("input_level", level)]), 220);
+    let (low, high) = (distortion(default), distortion(default + 12.0));
+    assert!(high > low + 3.0, "THD {low:.1} -> {high:.1} dB");
+}
+
 #[test]
 fn golden_presets() {
     let mut input = guitar(48_000 * 2);
@@ -400,7 +425,7 @@ fn lv2_build_matches_the_runner() {
     let host = Host::new(SR, 256);
     // SAFETY: the descriptor of BlackDist, described by BLACK_DIST
     let mut p = unsafe { host.instantiate(&d.raw, &BLACK_DIST, true) }.expect("instance");
-    let params = [("distortion", 70.0), ("tone", 40.0), ("voicing", 1.0), ("level", -3.0)];
+    let params = [("distortion", 70.0), ("tone", 40.0), ("voicing", 1.0), ("level", -3.0), ("input_level", 6.0)];
     for (s, v) in params {
         p.set(at(s), v);
     }

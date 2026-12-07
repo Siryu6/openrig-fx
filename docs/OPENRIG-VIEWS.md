@@ -39,7 +39,9 @@ LV2 plugin with ordinary control ports.
 
 1. **Optional and additive.** Every statement is a hint for drawing;
    none changes how the plugin is run. A host must keep working with any
-   subset it does not understand.
+   subset it does not understand. One exception: a host that knows
+   `openrig:inputCalibration` sets that port itself (see
+   [Input calibration](#input-calibration)).
 2. **Unknown terms are ignored**, not errors: a later version may add
    views, roles, waveforms, shapes or stream contents. A view the host
    cannot draw (missing role, unknown waveform) falls back to the host's
@@ -306,6 +308,7 @@ control outputs; the others on control inputs.
 | `openrig:outputGain` | Gain applied after the effect, dB. |
 | `openrig:inputLevel` | Meter: input level, dBFS. |
 | `openrig:outputLevel` | Meter: output level, dBFS. |
+| `openrig:inputCalibration` | Analog level, dBu, of a full-scale sine at the audio interface's input (the interface's maximum input level). Set by the host from its own calibration, not shown as a control; a plugin modelling a circuit in volts drives it that much harder or softer and compensates its output. |
 | `openrig:lfoRate` | LFO frequency, Hz. |
 | `openrig:lfoDepth` | Modulation depth. The minimum of the range is no modulation, the maximum is full modulation. |
 | `openrig:lfoShape` | Continuous waveform morph of openrig:waveform, from the minimum to the maximum of the range. |
@@ -344,6 +347,31 @@ control outputs; the others on control inputs.
 | `openrig:sweepLow` | Filter frequency at the heel, Hz. |
 | `openrig:sweepHigh` | Filter frequency at the toe, Hz. |
 | `openrig:resonance` | Filter resonance (Q). |
+
+### Input calibration
+
+A circuit model clips at a voltage, but a plugin only sees numbers: how
+hard a guitar drives it depends on how many volts the interface's full
+scale stands for, its maximum input level (often +6 to +16 dBu). A
+plugin that models a circuit in volts declares one control input for
+it:
+
+- symbol `input_level`, `openrig:role openrig:inputCalibration`, range
+  -10 to +24, `units:unit units:db` (read as dBu), `lv2:portProperty
+  pprops:notOnGUI`;
+- default −0.79 dBu, a sine whose peak is 1 V: the convention of a plugin
+  that takes full scale as 1 V, so a host that ignores the role changes
+  nothing;
+- the plugin multiplies its input by 10^((value − default)/20) before
+  the circuit and divides its output by the same, so a clean signal
+  keeps its level and only the drive into the clipping moves; changes
+  are ramped, never a click.
+
+A host that knows the role hides the port from its controls, presets and
+views, and sets it on every such plugin from one setting: the level, in
+dBu, of a full-scale sine at the interface's input, from its datasheet
+(the instrument input's maximum level, with the gain at minimum) or a
+calibration. The port is matched by its role, not its symbol.
 
 ## Waveforms
 

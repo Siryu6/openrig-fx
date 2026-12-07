@@ -7,3 +7,4 @@
 5 bass control-in
 6 level control-in
 7 enabled enabled
+8 input_level control-in

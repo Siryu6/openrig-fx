@@ -5,8 +5,8 @@
 use std::collections::HashSet;
 use std::fmt::Write as _;
 
-use crate::desc::{ParamKind, PluginInfo, PortKind};
-use crate::view::{CurveShape, Face, Family, StreamContent, Value, ViewKind, is_color};
+use crate::desc::{ParamKind, PluginInfo, Port, PortKind};
+use crate::view::{CurveShape, Face, Family, Role, StreamContent, Value, ViewKind, is_color};
 
 /// Problems found in `info`, one line each (empty when it is valid)
 pub fn check(info: &PluginInfo) -> Vec<String> {
@@ -55,6 +55,9 @@ pub fn check(info: &PluginInfo) -> Vec<String> {
                 }
                 if p.log && p.min <= 0.0 {
                     err(format!("{at}: logarithmic with min <= 0"));
+                }
+                if (p.role == Some(Role::InputCalibration)) != (*port == Port::input_calibration()) {
+                    err(format!("{at}: the input calibration is exactly Port::input_calibration()"));
                 }
                 if let ParamKind::Choice(choices) = p.kind {
                     if choices.len() < 2 {

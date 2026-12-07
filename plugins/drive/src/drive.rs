@@ -5,6 +5,7 @@ use crate::circuit::{Controls, Voice};
 use crate::info::{DRIVE, Mode};
 use orx_dsp::Smoother;
 use orx_dsp::xfade::Fade;
+use orx_plugin::calibration::{self, InputCalibration};
 use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
 
 /// Filter coefficients and gain ramps follow the controls on this grid of
@@ -21,12 +22,20 @@ struct Ix {
     tone: usize,
     bass: usize,
     level: usize,
+    calibration: usize,
 }
 
 impl Ix {
     fn of(info: &PluginInfo) -> Self {
         let i = |s: &str| info.port_index(s).unwrap_or(usize::MAX);
-        Self { mode: i("mode"), drive: i("drive"), tone: i("tone"), bass: i("bass"), level: i("level") }
+        Self {
+            mode: i("mode"),
+            drive: i("drive"),
+            tone: i("tone"),
+            bass: i("bass"),
+            level: i("level"),
+            calibration: i(calibration::SYMBOL),
+        }
     }
 
     /// The smoothed ports, in the order of [`Drive::smoothers`]
@@ -47,6 +56,7 @@ pub struct Drive {
     ix: Ix,
     /// drive, tone, bass, level
     smoothers: [Smoother; 4],
+    calibration: InputCalibration,
     controls: Controls,
     /// The active circuit and, while a mode change crossfades, the
     /// previous one
@@ -81,6 +91,7 @@ impl Plugin for Drive {
         Self {
             ix,
             smoothers,
+            calibration: InputCalibration::new(sr),
             controls: Controls::default(),
             voices: [Voice::new(sr), Voice::new(sr)],
             current: 0,
@@ -104,6 +115,12 @@ impl Plugin for Drive {
             } else {
                 s.set_target(v);
             }
+        }
+        let calibration = ctx.params.get(ix.calibration);
+        if fresh {
+            self.calibration.reset(calibration);
+        } else {
+            self.calibration.set_target(calibration);
         }
         let mode = Mode::from_value(ctx.params.int(ix.mode));
         if fresh {
@@ -137,14 +154,18 @@ impl Plugin for Drive {
                 self.fade.finish();
                 self.fade.set(true);
             }
-            *y = if self.fade.is_settled() {
-                self.voices[self.current].process(*x)
-            } else {
-                let w = self.fade.next();
-                let new = self.voices[self.current].process(*x);
-                let old = self.voices[1 - self.current].process(*x);
-                old + (new - old) * w
-            };
+            // Into volts and back: exactly 1 and 1 when uncalibrated
+            let (volts, back) = self.calibration.next();
+            let x = *x * volts;
+            *y = back
+                * if self.fade.is_settled() {
+                    self.voices[self.current].process(x)
+                } else {
+                    let w = self.fade.next();
+                    let new = self.voices[self.current].process(x);
+                    let old = self.voices[1 - self.current].process(x);
+                    old + (new - old) * w
+                };
         }
     }
 }

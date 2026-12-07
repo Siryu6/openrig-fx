@@ -122,6 +122,18 @@ shorter than a sample. A small-signal test checks the
 whole model against the circuit's nodal equations evaluated in the
 frequency domain.
 
+A circuit model clips at volts, and it takes full scale as 1 V. An
+interface's full scale is its maximum input level instead, often +6 to
++16 dBu, so the same guitar would drive the model softer than the pedal
+on a hot interface. The drives (OR Green Drive, OR Black Dist, OR Drive)
+take that level on an `input_level` port with the
+`openrig:inputCalibration` role, which the host sets from its own
+calibration and hides (`orx_plugin::calibration`, `docs/OPENRIG-VIEWS.md`).
+The input is scaled into volts before the circuit and the output scaled
+back after it, so only how hard the circuit is driven changes; the
+default, −0.79 dBu (a 1 V peak sine), is exactly 1 on both sides, and
+keeps every golden file bit-exact.
+
 Pitch shifting (OR Drop) stays in the time domain, for two reasons.
 Latency: a guitarist feels a down-tuning above about 10 ms, and a
 frequency-domain shifter needs windows of several periods of the lowest
