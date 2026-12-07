@@ -19,6 +19,7 @@ plugins and as JACK standalone programs. They are the in-house effects of
 | OR Echo, OR Echo Stereo | Digital, tape and analog (BBD) voicings, ping-pong, tempo sync, ducking, wow and flutter, anti-aliased saturation, filters in the feedback loop, click-free time changes, trails on bypass |
 | OR Plate | Stereo plate reverb (modulated figure-eight tank), decay in seconds for lows, mids and highs, pre-delay, filters on the reverb, freeze, trails on bypass |
 | OR Spring | Spring reverb from dispersive all-pass chains: the chirps and the bright drip of an amp's tank, dwell driving the springs, tension, decay in seconds, one to three springs spread to stereo, filters on the reverb, trails on bypass |
+| OR Hall | Room, hall and cathedral reverb: early reflections shaped for each space, then a modulated eight-line feedback delay network; size, pre-delay, decay in seconds for lows, mids and highs, filters on the reverb, freeze, trails on bypass |
 | OR EQ | Parametric EQ: low and high cut, low and high shelves, three bells with Q, output level; zero latency, curve drawn by the host from the declared bands |
 | OR Graphic EQ | Seven-band guitar graphic EQ (100 Hz to 6.4 kHz octaves) with output level |
 | OR Drive | Boost, overdrive, distortion and fuzz from circuit behaviour, tone voiced per circuit, bass before the clipping, level-matched modes, 4x oversampled antiderivative clipping, crossfaded mode changes |
@@ -66,6 +67,7 @@ and other 64-bit ARM boards.
 | `plugins/echo` | OR Echo (`lv2/`: its LV2 library) |
 | `plugins/plate` | OR Plate (`lv2/`: its LV2 library) |
 | `plugins/spring` | OR Spring (`lv2/`: its LV2 library) |
+| `plugins/hall` | OR Hall (`lv2/`: its LV2 library) |
 | `plugins/eq` | OR EQ and OR Graphic EQ (`lv2/`: their LV2 library) |
 | `plugins/drive` | OR Drive (`lv2/`: its LV2 library) |
 | `plugins/gate` | OR Gate (`lv2/`: its LV2 library) |
@@ -93,6 +95,7 @@ cargo bench -p orx-tremolo
 cargo bench -p orx-echo
 cargo bench -p orx-plate
 cargo bench -p orx-spring
+cargo bench -p orx-hall
 cargo bench -p orx-eq
 cargo bench -p orx-drive
 cargo bench -p orx-gate

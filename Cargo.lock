@@ -227,6 +227,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-hall"
+version = "0.1.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-hall-lv2"
+version = "0.1.0"
+dependencies = [
+ "orx-hall",
+ "orx-lv2",
+]
+
+[[package]]
 name = "orx-lv2"
 version = "0.1.0"
 dependencies = [
@@ -330,6 +348,7 @@ dependencies = [
  "orx-eq",
  "orx-gate",
  "orx-green-drive",
+ "orx-hall",
  "orx-plate",
  "orx-plugin",
  "orx-splinter",

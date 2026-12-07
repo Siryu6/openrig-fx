@@ -53,6 +53,13 @@ pub const BUNDLES: &[BundleDef] = &[
         plugins: &[Entry::of::<orx_spring::Spring>()],
     },
     BundleDef {
+        name: "or-hall",
+        package: "orx-hall-lv2",
+        lib: "or_hall",
+        tests: &["orx-hall"],
+        plugins: &[Entry::of::<orx_hall::Hall>()],
+    },
+    BundleDef {
         name: "or-eq",
         package: "orx-eq-lv2",
         lib: "or_eq",

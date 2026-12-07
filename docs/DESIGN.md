@@ -69,7 +69,7 @@ crossfade while its output keeps playing over the dry signal, so the
 repeats ring out. It keeps running while `is_ringing()` says its loop
 still holds sound, at most `TRAIL_LIMIT_S` (30 s, for a runaway
 feedback), after which a 10 ms fade silences it and the runner goes idle.
-Trails need a plugin without latency. The plate and the spring use the same model. The conformance suite checks that
+Trails need a plugin without latency. The plate, the spring and the hall use the same model. The conformance suite checks that
 every preset of a trails plugin goes idle and silent after a bypass.
 
 OR Splinter has no trails on purpose: a glitch replaces the signal, and a
@@ -202,6 +202,22 @@ run in the same pass as the low loop's, and the stage is written
 `y = a·x + (1 − a²)·d` so both of its outputs depend on the input side
 by side. Three springs cost about 1.2 times one.
 
+OR Hall is early reflections, then a late reverb. Each space (room,
+hall, cathedral) has eight reflections per side, mostly off the near
+walls, a few crossing from the far side, read as taps of the pre-delay
+lines and scaled by the size; the late reverb is fed from a tap where
+they thin out, through four all-passes per side, into an eight-line
+feedback delay network mixed by a Householder reflection. The lines
+are read by first-order all-pass interpolators: a cubic interpolator
+takes a little of the highs on every turn, which made the high band
+decay 18 % faster than set; the all-pass one is flat, and the measured
+T60 stays within 0.4 % of the setting in all three spaces. Size glides
+on a linear ramp eased by a one-pole, so the read heads never stop
+abruptly (a bare ramp left a -45 dB kink at its end). A change of space
+fades the reverb and the late input out over 25 ms, empties the
+network and fades the new space in: the old tail is cut, as on
+hardware reverbs, and the emptied lines fill from silence.
+
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
 `openrig:curve` statements are generated from it, so the curve a host
@@ -267,7 +283,7 @@ both paths give the same per-lane results.
 
 ## Two families: basic and signature
 
-The basic plugins (Echo, Plate, Spring, EQ, Drive, Gate, Comp, Tremolo) are
+The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give
