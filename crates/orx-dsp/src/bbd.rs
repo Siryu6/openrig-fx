@@ -9,7 +9,17 @@
 //! rectifier, attacks come out slightly softened and the release
 //! breathes. [`Compander`] is that pair, each side a full-wave rectifier
 //! averaged by one RC, as on the chip.
+//!
+//! [`Line`] is the whole modulated BBD path of the chorus and flanger
+//! pedals: the compander around the line, the anti-aliasing and
+//! reconstruction low passes (at modulation delays the clock runs far
+//! above the audio band, so these fixed filters are what darkens the
+//! sound) and the line's limited headroom, a `tanh` with first-order
+//! antiderivative anti-aliasing.
 
+use crate::adaa::{Adaa1, Tanh};
+use crate::delay::DelayLine;
+use crate::filter::svf::{Svf, SvfCoeffs};
 use crate::modulation::Lag;
 
 /// Level where the compressor and expander have unity gain (−12 dBFS)
@@ -54,6 +64,68 @@ impl Compander {
     pub fn expand(&mut self, x: f32) -> f32 {
         let level = self.expand.process(x.abs() * (1.0 / RECTIFIED_SINE)).max(FLOOR);
         x * (level * (1.0 / REFERENCE))
+    }
+}
+
+/// Level into the line's saturation (its headroom, relative to full scale)
+const DRIVE: f32 = 0.5;
+
+/// A bucket-brigade line with its compander, filters and headroom
+pub struct Line {
+    line: DelayLine,
+    compander: Compander,
+    pre: Svf,
+    post: Svf,
+    saturation: Adaa1,
+}
+
+impl Line {
+    /// A line for delays up to `max_delay` samples, its anti-aliasing and
+    /// reconstruction filters second-order low passes at `filter_hz`
+    pub fn new(sample_rate: f64, max_delay: usize, filter_hz: f64) -> Self {
+        Self {
+            line: DelayLine::new(max_delay),
+            compander: Compander::new(sample_rate),
+            pre: Svf::new(SvfCoeffs::lowpass(sample_rate, filter_hz)),
+            post: Svf::new(SvfCoeffs::lowpass(sample_rate, filter_hz)),
+            saturation: Adaa1::default(),
+        }
+    }
+
+    /// Delay the path adds to the line's own at low frequencies, samples:
+    /// the two low passes (`√2 / ω₀` each, with the corner the bilinear
+    /// design warps to) and the half sample of the anti-aliased
+    /// saturation. A flanger takes it off the line's delay so that its
+    /// notches sit where the delay says.
+    pub fn group_delay(sample_rate: f64, filter_hz: f64) -> f64 {
+        let w0 = 2.0 * (core::f64::consts::PI * filter_hz / sample_rate).tan();
+        2.0 * core::f64::consts::SQRT_2 / w0 + 0.5
+    }
+
+    pub fn reset(&mut self) {
+        self.line.reset();
+        self.compander.reset();
+        self.pre.reset();
+        self.post.reset();
+        self.saturation.reset();
+    }
+
+    /// Into the line: compressed and band-limited, plus `hiss` (added
+    /// inside the compander, so it rides under the playing)
+    #[inline]
+    pub fn write(&mut self, x: f32, hiss: f32) {
+        let c = self.compander.compress(self.pre.process(x));
+        self.line.write(c + hiss);
+    }
+
+    /// Out of the line, read by `read` (an interpolator of
+    /// [`DelayLine`]) at `d` samples: its headroom, reconstruction,
+    /// expansion
+    #[inline]
+    pub fn read(&mut self, d: f32, read: impl FnOnce(&DelayLine, f32) -> f32) -> f32 {
+        let u = read(&self.line, d);
+        let s = self.saturation.process(&Tanh, u * DRIVE) * (1.0 / DRIVE);
+        self.compander.expand(self.post.process(s))
     }
 }
 

@@ -1,8 +1,7 @@
 //! The chorus processor.
 
 use crate::info::{MONO, Mode, STEREO};
-use orx_dsp::adaa::{Adaa1, Tanh};
-use orx_dsp::bbd::Compander;
+use orx_dsp::bbd;
 use orx_dsp::delay::DelayLine;
 use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::lfo::{Phasor, triangle};
@@ -17,8 +16,6 @@ const CENTER_MS: f64 = 7.0;
 const SWEEP_MS: f64 = 3.0;
 /// The BBD line's anti-aliasing and reconstruction low passes, Hz
 const BBD_FILTER_HZ: f64 = 7_000.0;
-/// Level into the line's saturation (its headroom, relative to full scale)
-const BBD_DRIVE: f32 = 0.5;
 /// Hiss inside the compander, peak (−60 dBFS)
 const BBD_NOISE: f32 = 1e-3;
 /// Tone: wet low pass from 1 kHz at 0 % to 16 kHz at 100 %
@@ -75,44 +72,10 @@ fn tone_coeffs(sample_rate: f64, tone: f32) -> SvfCoeffs {
     SvfCoeffs::lowpass(sample_rate, TONE_LOW_HZ * TONE_RATIO.powf(t))
 }
 
-/// The bucket-brigade path of one channel
-struct Bbd {
-    line: DelayLine,
-    compander: Compander,
-    pre: Svf,
-    post: Svf,
-    saturation: Adaa1,
-}
-
-impl Bbd {
-    fn reset(&mut self) {
-        self.line.reset();
-        self.compander.reset();
-        self.pre.reset();
-        self.post.reset();
-        self.saturation.reset();
-    }
-
-    /// Into the line: compressed and band-limited, plus its hiss
-    #[inline]
-    fn write(&mut self, x: f32, hiss: f32) {
-        let c = self.compander.compress(self.pre.process(x));
-        self.line.write(c + hiss);
-    }
-
-    /// Out of the line at `d` samples: its headroom, reconstruction, expansion
-    #[inline]
-    fn read(&mut self, d: f32) -> f32 {
-        let u = self.line.read_hermite(d);
-        let s = self.saturation.process(&Tanh, u * BBD_DRIVE) * (1.0 / BBD_DRIVE);
-        self.compander.expand(self.post.process(s))
-    }
-}
-
 /// One channel's state
 struct Channel {
     clean: DelayLine,
-    bbd: Bbd,
+    bbd: bbd::Line,
     tone: Svf,
 }
 
@@ -141,10 +104,8 @@ pub struct Chorus<const C: usize> {
 impl<const C: usize> Chorus<C> {
     /// LFO rate now: the tempo division when synced and the tempo known
     fn target_rate(&self, ctx: &Context<'_>) -> f32 {
-        match orx_plugin::tempo::seconds(ctx.params.int(self.ix.sync), ctx.position.bpm) {
-            Some(period) => (1.0 / period).clamp(0.01, MAX_SYNC_RATE) as f32,
-            None => ctx.params.get(self.ix.rate),
-        }
+        let free = ctx.params.get(self.ix.rate);
+        orx_plugin::tempo::lfo_rate(ctx.params.int(self.ix.sync), ctx.position.bpm, free, MAX_SYNC_RATE)
     }
 
     fn set_tone(&mut self, tone: f32) {
@@ -170,13 +131,7 @@ impl<const C: usize> Plugin for Chorus<C> {
         let tone = smoother(ix.tone);
         let channels = core::array::from_fn(|_| Channel {
             clean: DelayLine::new(longest),
-            bbd: Bbd {
-                line: DelayLine::new(longest),
-                compander: Compander::new(sr),
-                pre: Svf::new(SvfCoeffs::lowpass(sr, BBD_FILTER_HZ)),
-                post: Svf::new(SvfCoeffs::lowpass(sr, BBD_FILTER_HZ)),
-                saturation: Adaa1::default(),
-            },
+            bbd: bbd::Line::new(sr, longest, BBD_FILTER_HZ),
             tone: Svf::new(tone_coeffs(sr, tone.current())),
         });
         let mut c = Self {
@@ -281,7 +236,7 @@ impl<const C: usize> Plugin for Chorus<C> {
                 ch.clean.write(x);
                 ch.bbd.write(x, noise);
                 let clean = ch.clean.read_hermite(d);
-                let bbd = ch.bbd.read(d);
+                let bbd = ch.bbd.read(d, DelayLine::read_hermite);
                 let pick = |mode: Mode| if mode == Mode::Clean { clean } else { bbd };
                 let mut v = pick(self.mode);
                 if fading {

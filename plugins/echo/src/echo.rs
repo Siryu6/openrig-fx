@@ -5,7 +5,7 @@ use crate::modulation::{MAX_DEPTH_S, Modulation};
 use orx_dsp::Smoother;
 use orx_dsp::adaa::{Adaa1, Rational, Tanh};
 use orx_dsp::delay::DelayLine;
-use orx_dsp::env::EnvelopeFollower;
+use orx_dsp::env::{EnvelopeFollower, LoopLimiter};
 use orx_dsp::filter::Shape;
 use orx_dsp::filter::onepole::OnePole;
 use orx_dsp::filter::svf::{Svf, SvfCoeffs};
@@ -194,9 +194,7 @@ pub struct Echo<const C: usize> {
     /// Mode being faded out, while `mode_fade` runs
     old_mode: Mode,
     mode_fade: Fade,
-    /// Gain the loop limiter remembers (peak, immediate attack)
-    limit_peak: f32,
-    limit_release: f32,
+    limiter: LoopLimiter,
     duck_env: EnvelopeFollower,
     duck_reduction: f32,
     /// Samples to the next coefficient update
@@ -306,8 +304,7 @@ impl<const C: usize> Plugin for Echo<C> {
             mode: Mode::Digital,
             old_mode: Mode::Digital,
             mode_fade: switch(true),
-            limit_peak: 0.0,
-            limit_release: (-1.0 / (LIMIT_RELEASE_MS * 0.001 * sr)).exp() as f32,
+            limiter: LoopLimiter::new(LIMIT, LIMIT_RELEASE_MS, sr),
             duck_env: EnvelopeFollower::new(DUCK_ATTACK_MS, DUCK_RELEASE_MS, sr as f32),
             duck_reduction: 0.0,
             control: 0,
@@ -324,7 +321,7 @@ impl<const C: usize> Plugin for Echo<C> {
         }
         self.modulation.reset();
         self.mode_fade.finish();
-        self.limit_peak = 0.0;
+        self.limiter.reset();
         self.duck_env.reset();
         self.duck_reduction = 0.0;
         self.control = 0;
@@ -451,8 +448,7 @@ impl<const C: usize> Plugin for Echo<C> {
                 w[c] = v;
                 peak = peak.max(v.abs());
             }
-            self.limit_peak = peak.max(self.limit_peak * self.limit_release);
-            let limit = if self.limit_peak > LIMIT { LIMIT / self.limit_peak } else { 1.0 };
+            let limit = self.limiter.gain(peak);
             let mut loud = false;
             for (ch, v) in self.channels.iter_mut().zip(w) {
                 let v = v * limit;

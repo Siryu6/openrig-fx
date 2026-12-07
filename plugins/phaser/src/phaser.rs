@@ -134,10 +134,8 @@ pub struct Phaser<const C: usize> {
 impl<const C: usize> Phaser<C> {
     /// LFO rate now: the tempo division when synced and the tempo known
     fn target_rate(&self, ctx: &Context<'_>) -> f32 {
-        match orx_plugin::tempo::seconds(ctx.params.int(self.ix.sync), ctx.position.bpm) {
-            Some(period) => (1.0 / period).clamp(0.01, MAX_SYNC_RATE) as f32,
-            None => ctx.params.get(self.ix.rate),
-        }
+        let free = ctx.params.get(self.ix.rate);
+        orx_plugin::tempo::lfo_rate(ctx.params.int(self.ix.sync), ctx.position.bpm, free, MAX_SYNC_RATE)
     }
 }
 

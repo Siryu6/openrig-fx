@@ -84,10 +84,8 @@ pub struct Vibe<const C: usize> {
 impl<const C: usize> Vibe<C> {
     /// Oscillator rate now: the tempo division when synced and the tempo known
     fn target_rate(&self, ctx: &Context<'_>) -> f32 {
-        match orx_plugin::tempo::seconds(ctx.params.int(self.ix.sync), ctx.position.bpm) {
-            Some(period) => (1.0 / period).clamp(0.01, MAX_SYNC_RATE) as f32,
-            None => ctx.params.get(self.ix.speed),
-        }
+        let free = ctx.params.get(self.ix.speed);
+        orx_plugin::tempo::lfo_rate(ctx.params.int(self.ix.sync), ctx.position.bpm, free, MAX_SYNC_RATE)
     }
 }
 

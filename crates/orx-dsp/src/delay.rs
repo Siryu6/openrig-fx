@@ -12,6 +12,12 @@
 //!   the usual choice for modulated delays.
 //! - [`DelayLine::read_lagrange`]: 4-point third-order Lagrange; flatter
 //!   magnitude than Hermite, slightly more ripple in phase.
+//! - [`SincReader`]: 8-point Kaiser-windowed sinc from a table of 256
+//!   phases; within 0.13 dB up to a third of the sample rate (16 kHz at
+//!   48 kHz) whatever the fraction, where Hermite droops by 2.5 dB at half
+//!   a sample. For combs at short delays (flangers), whose high notches
+//!   and resonances would otherwise pulse as the read head crosses
+//!   samples. Delays of 3 samples or more.
 //! - [`AllpassReader`]: first-order Thiran all-pass; flat magnitude, for
 //!   fixed or slowly moving delays inside feedback loops (reverbs, physical
 //!   models). Not for fast modulation (its state lags).
@@ -108,6 +114,101 @@ impl DelayLine {
     }
 }
 
+/// Points of the [`SincReader`], and phases of its table
+const SINC_TAPS: usize = 8;
+const SINC_PHASES: usize = 256;
+/// Kaiser window of the sinc: flattest pass band for 8 points
+const SINC_BETA: f64 = 4.0;
+
+/// Modified Bessel function of the first kind, order 0 (series)
+fn bessel_i0(x: f64) -> f64 {
+    let (mut sum, mut term) = (1.0, 1.0);
+    let q = 0.25 * x * x;
+    for k in 1..40 {
+        term *= q / (k * k) as f64;
+        sum += term;
+        if term < 1e-17 * sum {
+            break;
+        }
+    }
+    sum
+}
+
+/// Windowed-sinc fractional reader of a [`DelayLine`].
+///
+/// A delay `d = i + t` is read from the 8 samples at delays `i − 3` to
+/// `i + 4`, weighted by a sinc centred on `d` under a Kaiser window
+/// (β = 4) spanning ±4 samples. The weights come from a table of 256
+/// fractions, each row normalised to unity gain at DC, and are
+/// interpolated linearly between rows, so the read moves smoothly with
+/// `d`. Integer delays read the sample exactly.
+pub struct SincReader {
+    /// `SINC_PHASES + 1` rows of `SINC_TAPS` weights
+    table: Box<[f32]>,
+}
+
+impl Default for SincReader {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl SincReader {
+    /// Shortest delay it reads (shorter ones are clamped)
+    pub const MIN_DELAY: f32 = 3.0;
+
+    pub fn new() -> Self {
+        let mut table = alloc::zeroed((SINC_PHASES + 1) * SINC_TAPS);
+        let half = (SINC_TAPS / 2) as f64;
+        let norm = bessel_i0(SINC_BETA);
+        for (p, row) in table.as_chunks_mut::<SINC_TAPS>().0.iter_mut().enumerate() {
+            let t = p as f64 / SINC_PHASES as f64;
+            if p == 0 || p == SINC_PHASES {
+                // Whole samples: exactly the sample, no rounding residue
+                row.fill(0.0);
+                if let Some(w) = row.get_mut(if p == 0 { 3 } else { 4 }) {
+                    *w = 1.0;
+                }
+                continue;
+            }
+            let mut w = [0.0f64; SINC_TAPS];
+            for (k, w) in w.iter_mut().enumerate() {
+                let x = k as f64 - 3.0 - t;
+                let r = (x / half).clamp(-1.0, 1.0);
+                let window = bessel_i0(SINC_BETA * (1.0 - r * r).sqrt()) / norm;
+                let px = core::f64::consts::PI * x;
+                *w = window * px.sin() / px;
+            }
+            let sum: f64 = w.iter().sum();
+            for (out, w) in row.iter_mut().zip(w) {
+                *out = (w / sum) as f32;
+            }
+        }
+        Self { table }
+    }
+
+    /// Read `line` at delay `d` ≥ [`SincReader::MIN_DELAY`]
+    #[inline]
+    pub fn read(&self, line: &DelayLine, d: f32) -> f32 {
+        let (i, t) = line.split(d, Self::MIN_DELAY);
+        let pos = t * SINC_PHASES as f32;
+        let p = (pos as usize).min(SINC_PHASES - 1);
+        let f = pos - p as f32;
+        let (Some(a), Some(b)) = (
+            self.table.get(p * SINC_TAPS..(p + 1) * SINC_TAPS),
+            self.table.get((p + 1) * SINC_TAPS..(p + 2) * SINC_TAPS),
+        ) else {
+            return 0.0;
+        };
+        let mut y = 0.0;
+        for (k, (a, b)) in a.iter().zip(b).enumerate() {
+            // Tap k sits at delay i + k − 3 (i ≥ 3)
+            y += (a + (b - a) * f) * line.read(i + k - 3);
+        }
+        y
+    }
+}
+
 /// First-order all-pass (Thiran) fractional reader of a [`DelayLine`]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct AllpassReader {
@@ -182,6 +283,65 @@ mod tests {
     }
 
     #[test]
+    fn sinc_reads_whole_samples_exactly() {
+        let sinc = SincReader::new();
+        let mut line = DelayLine::new(64);
+        for n in 0..200 {
+            line.write((n as f32 * 0.37).sin());
+            if n > 40 {
+                for d in [3usize, 4, 17, 40] {
+                    assert_eq!(sinc.read(&line, d as f32), line.read(d));
+                }
+            }
+        }
+    }
+
+    /// Amplitude of the `freq` component of `x` (whole periods)
+    fn amplitude(x: &[f32], freq: f64, fs: f64) -> f64 {
+        let (mut s, mut c) = (0.0, 0.0);
+        for (n, v) in x.iter().enumerate() {
+            let a = TAU * freq * n as f64 / fs;
+            s += f64::from(*v) * a.sin();
+            c += f64::from(*v) * a.cos();
+        }
+        2.0 * (s * s + c * c).sqrt() / x.len() as f64
+    }
+
+    #[test]
+    fn sinc_is_flat_where_hermite_droops() {
+        // A 16 kHz tone (a third of the rate) half a sample late: Hermite
+        // loses 2.5 dB, the sinc reader stays within 0.15 dB
+        let fs = 48_000.0;
+        let freq = 16_000.0;
+        let sinc = SincReader::new();
+        let mut line = DelayLine::new(64);
+        let (mut by_sinc, mut by_hermite) = (Vec::new(), Vec::new());
+        for n in 0..3_100 {
+            line.write((TAU * freq * n as f64 / fs).sin() as f32);
+            if n >= 100 {
+                by_sinc.push(sinc.read(&line, 10.5));
+                by_hermite.push(line.read_hermite(10.5));
+            }
+        }
+        let db = |x: f64| 20.0 * x.log10();
+        let (s, h) = (db(amplitude(&by_sinc, freq, fs)), db(amplitude(&by_hermite, freq, fs)));
+        assert!(s.abs() < 0.15, "sinc {s} dB");
+        assert!(h < -2.0, "hermite {h} dB");
+    }
+
+    #[test]
+    fn sinc_is_accurate_at_every_fraction() {
+        let sinc = SincReader::new();
+        for k in 0..20 {
+            let d = 7.0 + k as f64 * 0.0517;
+            let err = error(|l| sinc.read(l, d as f32), 1000.0, d);
+            assert!(err < 2e-3, "{d}: {err}");
+            let err = error(|l| sinc.read(l, d as f32), 12_000.0, d);
+            assert!(err < 1e-2, "{d} at 12 kHz: {err}");
+        }
+    }
+
+    #[test]
     fn allpass_has_the_right_phase_delay() {
         let d = 10.6f32;
         let mut reader = AllpassReader::default();
@@ -207,6 +367,7 @@ mod tests {
         for d in [-5.0, f32::NAN, 1e9, f32::INFINITY] {
             assert!(line.read_hermite(d).is_finite());
             assert!(line.read_linear(d).is_finite());
+            assert!(SincReader::new().read(&line, d).is_finite());
         }
         assert!(line.read(usize::MAX).is_finite());
     }

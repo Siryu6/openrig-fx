@@ -67,6 +67,16 @@ pub fn seconds(value: i32, bpm: Option<f32>) -> Option<f64> {
     (quarters > 0.0 && bpm.is_finite() && bpm > 0.0).then(|| quarters * 60.0 / bpm)
 }
 
+/// Rate of an LFO with a sync port: one cycle per note value `value`
+/// at `bpm` (within 0.01 Hz to `max_hz`), or `free` (the rate control)
+/// when the value is Off or the tempo unknown
+pub fn lfo_rate(value: i32, bpm: Option<f32>, free: f32, max_hz: f64) -> f32 {
+    match seconds(value, bpm) {
+        Some(period) => (1.0 / period).clamp(0.01, max_hz) as f32,
+        None => free,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,5 +106,13 @@ mod tests {
         assert!((seconds(13, Some(120.0)).unwrap_or(0.0) - 0.5 / 12.0).abs() < 1e-12);
         assert_eq!(seconds(14, Some(120.0)), None);
         assert_eq!(seconds(-1, Some(120.0)), None);
+    }
+
+    #[test]
+    fn lfo_rate_follows_the_tempo_or_the_control() {
+        assert_eq!(lfo_rate(4, Some(120.0), 0.7, 20.0), 2.0);
+        assert_eq!(lfo_rate(0, Some(120.0), 0.7, 20.0), 0.7);
+        assert_eq!(lfo_rate(4, None, 0.7, 20.0), 0.7);
+        assert_eq!(lfo_rate(11, Some(300.0), 0.7, 20.0), 20.0);
     }
 }
