@@ -77,7 +77,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "orx-black-dist"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -87,7 +87,7 @@ dependencies = [
 
 [[package]]
 name = "orx-black-dist-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-black-dist",
  "orx-lv2",
@@ -95,7 +95,7 @@ dependencies = [
 
 [[package]]
 name = "orx-comp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -105,7 +105,7 @@ dependencies = [
 
 [[package]]
 name = "orx-comp-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-comp",
  "orx-lv2",
@@ -113,7 +113,7 @@ dependencies = [
 
 [[package]]
 name = "orx-drive"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -123,7 +123,7 @@ dependencies = [
 
 [[package]]
 name = "orx-drive-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-drive",
  "orx-lv2",
@@ -131,7 +131,7 @@ dependencies = [
 
 [[package]]
 name = "orx-drop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -141,7 +141,7 @@ dependencies = [
 
 [[package]]
 name = "orx-drop-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-drop",
  "orx-lv2",
@@ -149,14 +149,14 @@ dependencies = [
 
 [[package]]
 name = "orx-dsp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-simd",
 ]
 
 [[package]]
 name = "orx-echo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -166,7 +166,7 @@ dependencies = [
 
 [[package]]
 name = "orx-echo-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-echo",
  "orx-lv2",
@@ -174,7 +174,7 @@ dependencies = [
 
 [[package]]
 name = "orx-eq"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -184,7 +184,7 @@ dependencies = [
 
 [[package]]
 name = "orx-eq-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-eq",
  "orx-lv2",
@@ -192,7 +192,7 @@ dependencies = [
 
 [[package]]
 name = "orx-gate"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -202,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "orx-gate-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-gate",
  "orx-lv2",
@@ -210,7 +210,7 @@ dependencies = [
 
 [[package]]
 name = "orx-green-drive"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -220,7 +220,7 @@ dependencies = [
 
 [[package]]
 name = "orx-green-drive-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-green-drive",
  "orx-lv2",
@@ -228,7 +228,7 @@ dependencies = [
 
 [[package]]
 name = "orx-hall"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "orx-hall-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-hall",
  "orx-lv2",
@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "orx-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-plugin",
@@ -255,7 +255,7 @@ dependencies = [
 
 [[package]]
 name = "orx-plate"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -265,7 +265,7 @@ dependencies = [
 
 [[package]]
 name = "orx-plate-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-lv2",
  "orx-plate",
@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "orx-plugin"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-simd",
@@ -281,7 +281,7 @@ dependencies = [
 
 [[package]]
 name = "orx-run"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-plugin",
  "orx-standalone",
@@ -290,11 +290,11 @@ dependencies = [
 
 [[package]]
 name = "orx-simd"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "orx-splinter"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "orx-splinter-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-lv2",
  "orx-splinter",
@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "orx-spring"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -322,7 +322,7 @@ dependencies = [
 
 [[package]]
 name = "orx-spring-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-lv2",
  "orx-spring",
@@ -330,7 +330,7 @@ dependencies = [
 
 [[package]]
 name = "orx-standalone"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jack",
  "orx-plugin",
@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "orx-suite"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-black-dist",
  "orx-comp",
@@ -358,7 +358,7 @@ dependencies = [
 
 [[package]]
 name = "orx-test"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-plugin",
@@ -366,7 +366,7 @@ dependencies = [
 
 [[package]]
 name = "orx-tremolo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-dsp",
  "orx-lv2",
@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "orx-tremolo-lv2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-lv2",
  "orx-tremolo",
@@ -412,7 +412,7 @@ checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "orx-lv2",
  "orx-plugin",
