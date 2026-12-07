@@ -486,18 +486,18 @@ fn differences(side: &str, got: &[f32], want: &[f32], problems: &mut Vec<String>
 }
 
 /// The runner of `entry`, active, with `values`. A plugin that reports a
-/// latency first runs one block on silence at its defaults, as OpenRig
-/// runs it when it loads it, to read that latency.
+/// latency then runs one block on silence, as OpenRig runs it once it has
+/// set the block's saved settings, to read the latency of those settings.
 fn runner(entry: &Entry, values: &[(usize, f32)]) -> Box<dyn DynRunner> {
     let mut r = (entry.create)(Config { sample_rate: f64::from(RATE), max_block: BLOCK });
     r.activate();
+    for &(port, value) in values {
+        r.set_param(port, value);
+    }
     if entry.info.ports.iter().any(|p| p.kind == PortKind::Latency) {
         let silence = [0.0; BLOCK];
         let mut outputs = vec![vec![0.0; BLOCK]; entry.info.audio_outputs()];
         run_block(r.as_mut(), &silence, &mut outputs, 0..BLOCK);
-    }
-    for &(port, value) in values {
-        r.set_param(port, value);
     }
     r
 }
