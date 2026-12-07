@@ -129,6 +129,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-phaser"],
         plugins: &[Entry::of::<orx_phaser::Mono>(), Entry::of::<orx_phaser::Stereo>()],
     },
+    BundleDef {
+        name: "or-vibe",
+        package: "orx-vibe-lv2",
+        lib: "or_vibe",
+        tests: &["orx-vibe"],
+        plugins: &[Entry::of::<orx_vibe::Mono>(), Entry::of::<orx_vibe::Stereo>()],
+    },
 ];
 
 /// Every plugin of the suite

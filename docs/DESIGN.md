@@ -236,7 +236,9 @@ and fall times (`modulation::Lag`: the tremolo's opto lamp, moved onto
 it with the same arithmetic), the first-order TPT all-pass stage swept
 every sample (`filter::allpass`, with an `f32` warp accurate to 2e-7
 below fs/4 so twelve stages can move per sample), the 4-point Hermite
-read of a delay line, and the BBD compander (`bbd::Compander`).
+read of a delay line, the BBD compander (`bbd::Compander`), and a lamp
+lighting a photocell (`modulation::Lamp`: two lags, the filament's and
+the cell's).
 
 OR Chorus sweeps a 7 ms delay by up to 3 ms either side with a
 triangle LFO, read through the Hermite interpolator. Its BBD voicing is
@@ -270,6 +272,22 @@ so plain feedback would mostly swell the bass (+11.7 dB at 85 %); a
 150 Hz high pass in the loop keeps it under 2 dB while the peak
 between the notches rises by 10.7 dB. Both chains always run, so mode
 and stage changes crossfade in 10 ms between settled signals.
+
+OR Vibe is the lamp-and-photocell vibe of the late 1960s: four
+first-order phase stages whose resistor is a photocell, with staggered
+capacitors (15 nF, 220 nF, 470 pF, 4.7 nF), so each stage turns in its
+own part of the spectrum. With the cell at rest the two notches the
+stages make with the dry signal land within 1e-3 of the closed form,
+56 times apart where four equal stages would put them 5.8 times apart.
+A sine oscillator drives the lamp (`modulation::Lamp`): the filament
+heats in about 8 ms and cools in about 25 ms, its light grows as the
+square of its heat, and the cell's conductance (light^0.8) rises in
+about 6 ms and falls in about 60 ms. Measured on a step, the chain rises
+from 10 % to 90 % in 25 ms and falls back in 139 ms; under a sine drive
+the conductance swings over its whole range at 0.5 Hz but only 43 % of
+it at 10 Hz. That is the throb: the sweep jumps up, drifts down, and
+narrows as the speed goes up. The stereo version runs both channels
+through one lamp.
 
 Equaliser bands are described once (`orx_eq::design::BandDef`): the
 processor builds its state variable filters from the description and the
@@ -337,7 +355,7 @@ both paths give the same per-lane results.
 ## Two families: basic and signature
 
 The basic plugins (Echo, Plate, Spring, Hall, EQ, Drive, Gate, Comp, Tremolo,
-Chorus, Phaser) are
+Chorus, Phaser, Vibe) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

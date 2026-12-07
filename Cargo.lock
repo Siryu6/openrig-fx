@@ -392,6 +392,7 @@ dependencies = [
  "orx-splinter",
  "orx-spring",
  "orx-tremolo",
+ "orx-vibe",
 ]
 
 [[package]]
@@ -418,6 +419,24 @@ version = "0.2.0"
 dependencies = [
  "orx-lv2",
  "orx-tremolo",
+]
+
+[[package]]
+name = "orx-vibe"
+version = "0.2.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-vibe-lv2"
+version = "0.2.0"
+dependencies = [
+ "orx-lv2",
+ "orx-vibe",
 ]
 
 [[package]]
