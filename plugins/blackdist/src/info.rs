@@ -82,6 +82,7 @@ pub static BLACK_DIST: PluginInfo = PluginInfo {
             "The clipping diodes to ground, level-matched at the middle of Distortion. Silicon: the original, tight. LED: clipping later, more open. None: the op-amp clips on its own rails, slew-limited, rawer.",
         ),
         Port::enabled(),
+        Port::input_calibration(),
     ],
     presets: PRESETS,
     view: None,

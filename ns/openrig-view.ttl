@@ -391,6 +391,11 @@ openrig:outputLevel
     rdfs:label "outputLevel" ;
     rdfs:comment "Meter: output level, dBFS." .
 
+openrig:inputCalibration
+    a openrig:Role ;
+    rdfs:label "inputCalibration" ;
+    rdfs:comment "Analog level, dBu, of a full-scale sine at the audio interface's input (the interface's maximum input level). Set by the host from its own calibration, not shown as a control; a plugin modelling a circuit in volts drives it that much harder or softer and compensates its output." .
+
 openrig:lfoRate
     a openrig:Role ;
     rdfs:label "lfoRate" ;
