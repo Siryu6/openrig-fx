@@ -16,6 +16,7 @@ orx-phaser.workspace = true
 orx-vibe.workspace = true
 orx-wah.workspace = true
 orx-flanger.workspace = true
+orx-envelope.workspace = true
 orx-echo.workspace = true
 orx-plate.workspace = true
 orx-spring.workspace = true

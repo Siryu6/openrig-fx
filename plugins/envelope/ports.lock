@@ -1,0 +1,15 @@
+# Port lock of https://openrig.eu/plugins/envelope-filter: append only, never edit a line
+0 in audio-in
+1 out audio-out
+2 sensitivity control-in
+3 resonance control-in
+4 low control-in
+5 high control-in
+6 direction control-in
+7 type control-in
+8 attack control-in
+9 release control-in
+10 mix control-in
+11 output control-in
+12 enabled enabled
+13 sweep control-out
