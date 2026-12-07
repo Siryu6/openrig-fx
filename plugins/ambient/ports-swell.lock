@@ -1,0 +1,16 @@
+# Port lock of https://openrig.eu/plugins/swell: append only, never edit a line
+0 in_l audio-in
+1 in_r audio-in
+2 out_l audio-out
+3 out_r audio-out
+4 rise control-in
+5 decay control-in
+6 sensitivity control-in
+7 swell control-in
+8 tone control-in
+9 predelay control-in
+10 modulation control-in
+11 low_cut control-in
+12 mix control-in
+13 enabled enabled
+14 swell_gain control-out

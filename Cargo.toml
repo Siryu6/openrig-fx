@@ -44,6 +44,8 @@ members = [
     "plugins/drop/lv2",
     "plugins/splinter",
     "plugins/splinter/lv2",
+    "plugins/ambient",
+    "plugins/ambient/lv2",
     "apps/orx-run",
     "xtask",
 ]
@@ -83,6 +85,7 @@ orx-green-drive = { path = "plugins/greendrive" }
 orx-black-dist = { path = "plugins/blackdist" }
 orx-drop = { path = "plugins/drop" }
 orx-splinter = { path = "plugins/splinter" }
+orx-ambient = { path = "plugins/ambient" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
