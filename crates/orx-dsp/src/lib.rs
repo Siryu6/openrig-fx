@@ -11,6 +11,7 @@
 
 pub mod adaa;
 pub mod alloc;
+pub mod bbd;
 pub mod circuit;
 pub mod delay;
 pub mod denormal;
@@ -18,6 +19,7 @@ pub mod env;
 pub mod filter;
 pub mod lfo;
 pub mod math;
+pub mod modulation;
 pub mod noise;
 pub mod oversample;
 pub mod reader;

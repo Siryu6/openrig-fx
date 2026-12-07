@@ -4,6 +4,7 @@ use crate::info::{MONO, Mode, STEREO};
 use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::lfo::{Phasor, shape_steepness, sine_to_square};
 use orx_dsp::math::{db_to_gain, sin_turns};
+use orx_dsp::modulation::Lag;
 use orx_dsp::xfade::Fade;
 use orx_dsp::{Smoother, Smoothing};
 use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
@@ -69,7 +70,7 @@ struct Channel {
     low: Svf,
     high: Svf,
     /// Opto lamp light, 0 to 1
-    light: f32,
+    light: Lag,
 }
 
 /// OR Tremolo with `C` channels (1 or 2)
@@ -88,8 +89,6 @@ pub struct Tremolo<const C: usize> {
     /// Mode being faded out, while `fade` runs
     old_mode: Mode,
     fade: Fade,
-    opto_attack: f32,
-    opto_release: f32,
     /// Gain applied at each phase bin, per channel (for views)
     cycle: [[f32; CYCLE]; C],
     /// Smoothers snap to the parameters on the next block
@@ -106,11 +105,6 @@ fn crossover_coeffs(sample_rate: f64, f: f32) -> (SvfCoeffs, SvfCoeffs, SvfCoeff
         SvfCoeffs::new(Shape::Lowpass, sample_rate, f, q, 0.0),
         SvfCoeffs::new(Shape::Highpass, sample_rate, f, q, 0.0),
     )
-}
-
-/// One-pole coefficient for a time constant
-fn pole(ms: f64, sample_rate: f64) -> f32 {
-    (1.0 - (-1000.0 / (ms * sample_rate)).exp()) as f32
 }
 
 impl<const C: usize> Tremolo<C> {
@@ -179,7 +173,12 @@ impl<const C: usize> Plugin for Tremolo<C> {
         };
         let crossover = smoother(ix.crossover);
         let (a, b, c) = crossover_coeffs(sr, crossover.current());
-        let channel = Channel { split: Svf::new(a), low: Svf::new(b), high: Svf::new(c), light: 0.0 };
+        let channel = Channel {
+            split: Svf::new(a),
+            low: Svf::new(b),
+            high: Svf::new(c),
+            light: Lag::new(OPTO_ATTACK_MS, OPTO_RELEASE_MS, sr, 0.0),
+        };
         let mut t = Self {
             ix,
             sample_rate: sr,
@@ -194,8 +193,6 @@ impl<const C: usize> Plugin for Tremolo<C> {
             mode: Mode::Classic,
             old_mode: Mode::Classic,
             fade: Fade::new((MODE_FADE_MS * 0.001 * sr) as usize, true),
-            opto_attack: pole(OPTO_ATTACK_MS, sr),
-            opto_release: pole(OPTO_RELEASE_MS, sr),
             cycle: [[1.0; CYCLE]; C],
             fresh: true,
         };
@@ -210,7 +207,7 @@ impl<const C: usize> Plugin for Tremolo<C> {
             ch.low.reset();
             ch.high.reset();
             // The lamp is lit as the LFO drive at phase 0 (sine peak region)
-            ch.light = 0.5;
+            ch.light.reset(0.5);
         }
         self.fade.finish();
         self.fresh = true;
@@ -255,7 +252,6 @@ impl<const C: usize> Plugin for Tremolo<C> {
         }
 
         let sr = self.sample_rate;
-        let (attack, release) = (self.opto_attack, self.opto_release);
         let mut last_gain = 1.0;
         for i in 0..ctx.frames {
             self.lfo.set_rate(f64::from(self.rate.next()), sr);
@@ -281,9 +277,7 @@ impl<const C: usize> Plugin for Tremolo<C> {
                 let m = 0.5 * (1.0 - w);
                 // The lamp and the crossover always run, so a mode switch
                 // finds them settled
-                let target = m;
-                let a = if target > ch.light { attack } else { release };
-                ch.light += a * (target - ch.light);
+                ch.light.process(m);
                 let bands = ch.split.bands(x);
                 let low = ch.low.process(bands.low);
                 let high = ch.high.process(bands.high);
@@ -295,7 +289,7 @@ impl<const C: usize> Plugin for Tremolo<C> {
                             (g * x, g)
                         }
                         Mode::Opto => {
-                            let l = ch.light;
+                            let l = ch.light.value();
                             let g = 1.0 - d * l * l.sqrt();
                             (g * x, g)
                         }

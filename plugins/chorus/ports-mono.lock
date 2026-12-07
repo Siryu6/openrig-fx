@@ -1,0 +1,14 @@
+# Port lock of https://openrig.eu/plugins/chorus: append only, never edit a line
+0 in audio-in
+1 out audio-out
+2 rate control-in
+3 sync control-in
+4 depth control-in
+5 mix control-in
+6 tone control-in
+7 mode control-in
+8 noise control-in
+9 output control-in
+10 enabled enabled
+11 lfo_phase control-out
+12 events atom-in

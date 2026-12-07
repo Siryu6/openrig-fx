@@ -9,7 +9,10 @@
 //!   draw.
 //! - [`onepole::OnePole`]: TPT one-pole low/high pass, DC blocker.
 //! - [`bank::SvfBank`]: many SVFs side by side, vectorised (filter banks).
+//! - [`allpass::Allpass1`]: TPT first-order all-pass, swept every sample
+//!   (phasers, phase-shift vibratos).
 
+pub mod allpass;
 pub mod bank;
 pub mod biquad;
 pub mod onepole;

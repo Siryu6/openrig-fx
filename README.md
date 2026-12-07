@@ -16,6 +16,7 @@ plugins and as JACK standalone programs. They are the in-house effects of
 | Plugin | Status |
 |---|---|
 | OR Tremolo, OR Tremolo Stereo | Reference plugin: classic, opto and harmonic voicings, stereo spread and auto-pan, tempo sync |
+| OR Chorus, OR Chorus Stereo | BBD (companded, darker bucket-brigade line, optional hiss) and clean voicings, triangle LFO with rate, depth, tone and a constant-power mix up to a full vibrato, stereo spread, tempo sync, crossfaded mode changes |
 | OR Echo, OR Echo Stereo | Digital, tape and analog (BBD) voicings, ping-pong, tempo sync, ducking, wow and flutter, anti-aliased saturation, filters in the feedback loop, click-free time changes, trails on bypass |
 | OR Plate | Stereo plate reverb (modulated figure-eight tank), decay in seconds for lows, mids and highs, pre-delay, filters on the reverb, freeze, trails on bypass |
 | OR Spring | Spring reverb from dispersive all-pass chains: the chirps and the bright drip of an amp's tank, dwell driving the springs, tension, decay in seconds, one to three springs spread to stereo, filters on the reverb, trails on bypass |
@@ -56,7 +57,7 @@ and other 64-bit ARM boards.
 
 | Path | What |
 |---|---|
-| `crates/orx-dsp` | DSP building blocks (filters, smoothers, LFOs, delay lines), allocation in constructors only |
+| `crates/orx-dsp` | DSP building blocks (filters and all-pass stages, smoothers, LFOs and lags, delay lines, BBD compander), allocation in constructors only |
 | `crates/orx-simd` | SIMD strategy: autovectorised loops, AVX2/FMA kernels picked at run time |
 | `crates/orx-plugin` | Format-neutral plugin model and the `Runner` every wrapper drives |
 | `crates/orx-lv2` | Hand-written LV2 binding, Turtle generator, `openrig:` vocabulary, test host |
@@ -64,6 +65,7 @@ and other 64-bit ARM boards.
 | `crates/orx-test` | Test kit: signals, golden files, RT allocation trap, conformance suite, bench |
 | `crates/orx-suite` | Registry of the plugins and of the bundles that ship them |
 | `plugins/tremolo` | OR Tremolo (`lv2/`: its LV2 library) |
+| `plugins/chorus` | OR Chorus (`lv2/`: its LV2 library) |
 | `plugins/echo` | OR Echo (`lv2/`: its LV2 library) |
 | `plugins/plate` | OR Plate (`lv2/`: its LV2 library) |
 | `plugins/spring` | OR Spring (`lv2/`: its LV2 library) |
@@ -92,6 +94,7 @@ do not use JACK.
 cargo test --workspace
 cargo clippy --workspace --all-targets
 cargo bench -p orx-tremolo
+cargo bench -p orx-chorus
 cargo bench -p orx-echo
 cargo bench -p orx-plate
 cargo bench -p orx-spring
