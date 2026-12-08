@@ -1,0 +1,26 @@
+# Port lock of https://openrig.eu/plugins/harmonizer: append only, never edit a line
+0 in audio-in
+1 out_l audio-out
+2 out_r audio-out
+3 key control-in
+4 scale control-in
+5 voices control-in
+6 v1_interval control-in
+7 v1_level control-in
+8 v1_pan control-in
+9 v1_detune control-in
+10 v1_delay control-in
+11 v2_interval control-in
+12 v2_level control-in
+13 v2_pan control-in
+14 v2_detune control-in
+15 v2_delay control-in
+16 dry control-in
+17 glide control-in
+18 mode control-in
+19 enabled enabled
+20 note control-out
+21 cents control-out
+22 tracking control-out
+23 v1_shift control-out
+24 v2_shift control-out

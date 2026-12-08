@@ -71,8 +71,10 @@ const REFINE_WINDOW: usize = 256;
 const DETECT_RATE: f64 = 12_000.0;
 /// Longest lag the detector scores, decimated samples
 const MAX_DEC_LAG: usize = 400;
-/// Detector runs every this many input samples
-const DETECT_EVERY: usize = 256;
+/// The detector runs every this many input samples, counted from the
+/// analysis's creation or reset: [`Analysis::period`], `note` and
+/// `confidence` change only then
+pub const DETECT_EVERY: usize = 256;
 /// A correlation below this is not a pitch: the last period holds
 const VOICED: f32 = 0.5;
 /// The shortest lag within this share of the best correlation wins

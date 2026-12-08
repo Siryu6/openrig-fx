@@ -48,6 +48,8 @@ members = [
     "plugins/octaver/lv2",
     "plugins/whammy",
     "plugins/whammy/lv2",
+    "plugins/harmonizer",
+    "plugins/harmonizer/lv2",
     "plugins/splinter",
     "plugins/splinter/lv2",
     "plugins/ambient",
@@ -97,6 +99,7 @@ orx-black-dist = { path = "plugins/blackdist" }
 orx-drop = { path = "plugins/drop" }
 orx-octaver = { path = "plugins/octaver" }
 orx-whammy = { path = "plugins/whammy" }
+orx-harmonizer = { path = "plugins/harmonizer" }
 orx-splinter = { path = "plugins/splinter" }
 orx-ambient = { path = "plugins/ambient" }
 orx-rotary = { path = "plugins/rotary" }

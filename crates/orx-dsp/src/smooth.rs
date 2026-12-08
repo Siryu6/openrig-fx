@@ -243,6 +243,12 @@ impl Glide {
         }
     }
 
+    /// A new time constant, `ms` for each lag, keeping the glide's state
+    /// (a glide under way goes on, faster or slower)
+    pub fn set_time(&mut self, ms: f32, sample_rate: f32) {
+        *self = Self { pole: Self::new(ms, sample_rate, 0.0).pole, ..*self };
+    }
+
     /// Move toward `target` by one sample, and return the new value
     #[inline]
     pub fn next(&mut self, target: f32) -> f32 {

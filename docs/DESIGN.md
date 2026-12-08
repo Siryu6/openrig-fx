@@ -265,6 +265,56 @@ the same shifter:
 
 Cost at 48 kHz: about 78 ns a frame with one shifter, 150 ns with two.
 
+OR Harmonizer plays one or two harmonies that stay in a key, on the same
+analysis and shifter (`orx_dsp::pitch`); keys and scales are
+`orx_dsp::scale`:
+
+- The voices follow a *held* note, not the raw pitch. The held note is
+  kept while the pitch stays within 0.7 semitone of it, so vibrato, a
+  slightly sharp string or a quarter-tone bend do not flip the harmony;
+  another note takes over after two detections in a row (about 11 ms at
+  48 kHz), the same note in another octave after eight (a pluck's attack
+  often reads an octave off for a few detections, and the harmony of
+  the same pitch class is the same). The voices glide to a new interval
+  on an S-curve (Glide, 6 ms by default).
+- Intervals are counted in scale steps: a 3rd is major or minor as the
+  key has it. A note outside the scale is harmonised like the nearest
+  scale note, moved by the same number of semitones (on a tie, the
+  scale note below): a chromatic passing note gets a parallel harmony,
+  and a bend keeps its interval until it reaches the next scale note.
+  The pentatonics have five steps to the octave, so their intervals are
+  the nearest they have: a 2nd is one step, a 3rd or a 4th two, a 5th
+  three, a 6th or a 7th four, an octave five. Fixed ignores the key: a
+  3rd is always four semitones, a 5th seven.
+- No confidence gate on the harmony itself: the analysis reports a pitch
+  only when it is sure enough, and the tracker's confirmations do the
+  rest. When the pitch is lost (a chord, noise, silence), the voices
+  keep their last interval for 250 ms, so a fast legato line or a
+  slide does not chop them, then fade out over 30 ms; they come back
+  over 10 ms on the next note, already at its interval. In Fixed they
+  never fade: the interval does not need a note.
+- The guitar is never delayed: the dry signal is the input, the latency
+  is 0 and none is reported. The voices come 6 ms (Tight) or 14 ms
+  (Quality) behind, plus their own Delay (up to 50 ms, read at whole
+  samples so a still delay is exact), which also makes the classic
+  double-tracked twin lead. Pan is equal power; Detune adds cents to a
+  voice, for a wider pair.
+- Monophonic: the voices harmonise the one note the analysis tracks.
+  A chord shifts as a block on whatever note the tracker holds, so its
+  harmony drifts out of key; play single notes, or use Fixed for chord
+  stabs. A new note is harmonised after the detection, the
+  confirmations and the voice's own delay: about 20 to 40 ms into it,
+  heard as a voice that blooms slightly behind the pick.
+- Meters: the held note (MIDI number), the pitch's cents from it, the
+  tracking confidence, and each voice's shift now (semitones, after
+  glide and detune). The view is the host's pitch view; a harmonizer
+  view (key and scale, a shift per voice) needs a few things from
+  OpenRig (see the PR's notes).
+
+Cost at 48 kHz: about 120 ns a frame with one voice, 160 ns with two
+(measured on a loaded machine and scaled by Whammy's figure in the same
+run).
+
 Reverb decay is set as a reverberation time and applied to every delay
 element of a feedback loop, all-passes included (`z⁻¹ → λ·z⁻¹`), so
 every mode decays at the set rate; the frequency-dependent part is a
@@ -725,7 +775,7 @@ both paths give the same per-lane results.
 
 The basic plugins (Echo, Plate, Spring, Hall, Shimmer, Swell, EQ, Drive,
 Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger, Envelope Filter,
-Rotary, Octaver, Whammy, Freeze) are
+Rotary, Octaver, Whammy, Freeze, Harmonizer) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give

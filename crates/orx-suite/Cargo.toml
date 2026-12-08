@@ -30,6 +30,7 @@ orx-black-dist.workspace = true
 orx-drop.workspace = true
 orx-octaver.workspace = true
 orx-whammy.workspace = true
+orx-harmonizer.workspace = true
 orx-splinter.workspace = true
 orx-ambient.workspace = true
 orx-rotary.workspace = true

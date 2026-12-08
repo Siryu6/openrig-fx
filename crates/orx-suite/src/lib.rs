@@ -123,6 +123,13 @@ pub const BUNDLES: &[BundleDef] = &[
         plugins: &[Entry::of::<orx_whammy::Whammy>()],
     },
     BundleDef {
+        name: "or-harmonizer",
+        package: "orx-harmonizer-lv2",
+        lib: "or_harmonizer",
+        tests: &["orx-harmonizer"],
+        plugins: &[Entry::of::<orx_harmonizer::Harmonizer>()],
+    },
+    BundleDef {
         name: "or-splinter",
         package: "orx-splinter-lv2",
         lib: "or_splinter",

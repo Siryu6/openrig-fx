@@ -27,6 +27,7 @@ pub mod oversample;
 pub mod pitch;
 pub mod reader;
 pub mod reverb;
+pub mod scale;
 pub mod smooth;
 pub mod spectral;
 pub mod xfade;
