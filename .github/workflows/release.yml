@@ -44,10 +44,11 @@ jobs:
             exit 1
           fi
       - uses: dtolnay/rust-toolchain@stable
+      # Also the JACK headers the xtask builds against
+      - uses: ./.github/actions/lv2-tools
       # Every plugin changed since the previous release has a higher LV2
       # version: hosts keep the highest of two copies
       - run: cargo xtask versions
-      - uses: ./.github/actions/lv2-tools
       # Tests, release build, assembly and every check; a missing tool fails
       - run: cargo xtask bundle --strict
       - name: Pack
