@@ -134,6 +134,23 @@ impl Reader {
         let before = at(&self.heads[a ^ 1]);
         before + (now - before) * w
     }
+
+    /// The output of `line` read after this sample is written, the heads
+    /// at whole delays (rounded): exact, down to a delay of 0 (the sample
+    /// just written). For a delay that only jumps between whole values.
+    #[inline]
+    pub fn read_whole(&self, line: &DelayLine) -> f32 {
+        let a = self.active & 1;
+        let at = |h: &Head| line.read(h.delay.round() as usize);
+        let now = at(&self.heads[a]);
+        if self.fade >= 1.0 {
+            return now;
+        }
+        let s = sin_turns(0.25 * self.fade as f32);
+        let w = s * s;
+        let before = at(&self.heads[a ^ 1]);
+        before + (now - before) * w
+    }
 }
 
 #[cfg(test)]
@@ -158,6 +175,29 @@ mod tests {
             r.step(3000.0, Motion::Jump);
         }
         assert_eq!(r.current(), 3000.0);
+    }
+
+    #[test]
+    fn whole_reads_are_exact_down_to_no_delay() {
+        // At 0 the input itself, at 5 the input of 5 samples ago; a jump
+        // from one to the other fades between the two
+        let mut line = DelayLine::new(64);
+        let mut r = Reader::new(SR, 0.0, 32.0);
+        r.snap(0.0);
+        for i in 0..20 {
+            line.write(i as f32);
+            r.step(0.0, Motion::Jump);
+            assert_eq!(r.read_whole(&line), i as f32);
+        }
+        line.write(20.0);
+        r.step(5.0, Motion::Jump);
+        let y = r.read_whole(&line);
+        assert!(y > 15.0 && y < 20.0, "{y}");
+        for i in 21..3000 {
+            line.write(i as f32);
+            r.step(5.0, Motion::Jump);
+        }
+        assert_eq!(r.read_whole(&line), 2994.0);
     }
 
     #[test]

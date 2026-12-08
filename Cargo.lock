@@ -335,6 +335,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-harmonizer"
+version = "0.3.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-harmonizer-lv2"
+version = "0.3.0"
+dependencies = [
+ "orx-harmonizer",
+ "orx-lv2",
+]
+
+[[package]]
 name = "orx-lv2"
 version = "0.3.0"
 dependencies = [
@@ -498,6 +516,7 @@ dependencies = [
  "orx-gate",
  "orx-green-drive",
  "orx-hall",
+ "orx-harmonizer",
  "orx-octaver",
  "orx-phaser",
  "orx-plate",
