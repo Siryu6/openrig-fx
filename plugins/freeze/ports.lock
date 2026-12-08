@@ -1,0 +1,17 @@
+# Port lock of https://openrig.eu/plugins/freeze: append only, never edit a line
+0 in audio-in
+1 out audio-out
+2 freeze control-in
+3 mode control-in
+4 attack control-in
+5 release control-in
+6 layer control-in
+7 layer_decay control-in
+8 texture control-in
+9 tone control-in
+10 level control-in
+11 dry control-in
+12 enabled enabled
+13 frozen control-out
+14 layers control-out
+15 spectrum atom-out

@@ -36,6 +36,18 @@ impl std::fmt::Display for Report {
 
 /// Benchmark `P` with parameters set by `setup` (port index, value)
 pub fn run<P: Plugin>(sample_rate: f64, block: usize, setup: &[(usize, f32)]) -> Report {
+    run_with::<P>(sample_rate, block, setup, |_, _| {})
+}
+
+/// [`run`], with `before(runner, k)` called before each block `k` of the
+/// first (untimed) round: presses of a footswitch that put the plugin in
+/// the state to measure. The runner is kept across rounds.
+pub fn run_with<P: Plugin>(
+    sample_rate: f64,
+    block: usize,
+    setup: &[(usize, f32)],
+    mut before: impl FnMut(&mut Runner<P>, usize),
+) -> Report {
     let seconds = 2.0;
     let len = (seconds * sample_rate) as usize / block * block;
     let input = signal::pluck(110.0, 0.8, 2.0, sample_rate, len);
@@ -49,7 +61,10 @@ pub fn run<P: Plugin>(sample_rate: f64, block: usize, setup: &[(usize, f32)]) ->
     let mut times = Vec::new();
     for round in 0..7 {
         let t = Instant::now();
-        for start in (0..len).step_by(block) {
+        for (k, start) in (0..len).step_by(block).enumerate() {
+            if round == 0 {
+                before(&mut r, k);
+            }
             let mut i: [&[f32]; 8] = [&[]; 8];
             for (s, b) in i.iter_mut().zip(&ins) {
                 *s = &b[start..start + block];

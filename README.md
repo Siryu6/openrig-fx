@@ -40,6 +40,7 @@ plugins and as JACK standalone programs. They are the in-house effects of
 | OR Octaver | Octaves below and above, two ways: Analog, flip-flops dividing the tracked fundamental by two and four as in the classic analog octave pedals (zero latency, gated with the note, rectified octave up), and Poly, three pitch-shifted voices from one analysis so chords come through (6 ms, reported to the host); direct, -1, -2 and +1 octave levels, tone on the octaves, tracked note and tracking meters |
 | OR Whammy | Expression-pedal pitch bends in the manner of the classic whammy pedals: heel and toe intervals from -24 to +24 semitones (two shifters in series past an octave up), detune at the toe in cents, glide on an S-curve, mix with a phase-aligned dry for harmonies; Tight (6 ms) and Quality (14 ms) modes, latency reported to the host; bend, tracked note and tracking meters |
 | OR Splinter | Tempo-synced glitch on a footswitch: beat repeats of 1/4 to 1/32 (triplets included) with repeat count, decay and pitch step per repeat, reverse, tape stop and spin-up in beats; chop patterns (metal gallop, breakdown), bit and sample-rate crush, repeatable chaos; quantised to the host bar or its own tempo, forgiving a late press, zero latency, step grid view |
+| OR Freeze | Freeze and sustainer on a footswitch: a spectral freeze (phase vocoder, no loop, no seam) of the note played just before the press, momentary or latched (press to layer, hold to release), attack and release fades, up to eight layers that lose a set level at each new one, texture from still to shimmering, tone, frozen and dry levels, zero latency, spectrum stream |
 
 ![OR Green Drive in OpenRig's editor](docs/img/green-drive.png)
 
@@ -67,7 +68,7 @@ and other 64-bit ARM boards.
 
 | Path | What |
 |---|---|
-| `crates/orx-dsp` | DSP building blocks (filters and all-pass stages, smoothers, LFOs, lags and a lamp-and-photocell model, a rotor with inertia, a Linkwitz-Riley crossover, a swept state variable filter, a glide for stepped controls, delay lines with Hermite and windowed-sinc reads, BBD compander and line, loop limiter), allocation in constructors only |
+| `crates/orx-dsp` | DSP building blocks (filters and all-pass stages, smoothers, LFOs, lags and a lamp-and-photocell model, a rotor with inertia, a Linkwitz-Riley crossover, a swept state variable filter, a glide for stepped controls, delay lines with Hermite and windowed-sinc reads, BBD compander and line, loop limiter, real FFT, phase vocoder analysis and overlap-add), allocation in constructors only |
 | `crates/orx-simd` | SIMD strategy: autovectorised loops, AVX2/FMA kernels picked at run time |
 | `crates/orx-plugin` | Format-neutral plugin model and the `Runner` every wrapper drives |
 | `crates/orx-lv2` | Hand-written LV2 binding, Turtle generator, `openrig:` vocabulary, test host |
@@ -97,6 +98,7 @@ and other 64-bit ARM boards.
 | `plugins/octaver` | OR Octaver (`lv2/`: its LV2 library) |
 | `plugins/whammy` | OR Whammy (`lv2/`: its LV2 library) |
 | `plugins/splinter` | OR Splinter (`lv2/`: its LV2 library) |
+| `plugins/freeze` | OR Freeze (`lv2/`: its LV2 library) |
 | `apps/orx-run` | `orx-run`, the JACK standalone |
 | `xtask` | `cargo xtask`: bundle assembly and validation |
 | `ns/openrig-view.ttl` | The `openrig:` vocabulary (generated) |
@@ -134,6 +136,7 @@ cargo bench -p orx-black-dist
 cargo bench -p orx-drop
 cargo bench -p orx-octaver
 cargo bench -p orx-whammy
+cargo bench -p orx-freeze
 ```
 
 `ORX_BLESS=1 cargo test` rewrites the golden files after an intended change
@@ -210,6 +213,10 @@ Options: `--name`, `--bpm` (when the JACK transport has no tempo),
 - In OpenRig, for OR Splinter: send the moving bar position so slices
   land on the band's bar, a momentary footswitch for HOLD, and draw the
   step grid view and the Glitch plate.
+- In OpenRig, for OR Freeze: a momentary footswitch (the Latch mode
+  needs one), the switch light driven by the `frozen` meter (in Latch
+  the switch does not show the state), and a view that draws the frozen
+  spectrum stream.
 - OR Echo: optional noise of a bucket-brigade line, gated so the tail
   still ends.
 

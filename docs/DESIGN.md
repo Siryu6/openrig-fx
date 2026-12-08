@@ -79,7 +79,8 @@ every preset of a trails plugin goes idle and silent after a bypass.
 OR Splinter has no trails on purpose: a glitch replaces the signal, and a
 stutter that kept playing after the footswitch turned it off would be a
 fault on a stage. The runner crossfades its output instead (10 ms), and
-the reset after bypass drops any capture.
+the reset after bypass drops any capture. OR Freeze does the same: a
+bypassed freeze lets go of what it holds.
 
 ## DSP choices
 
@@ -630,6 +631,90 @@ At rest, mix 100, the output is the input bit for bit (the blends are
 written `a·g + b·(1 − g)` so that both ends are exact); Splinter has no
 latency.
 
+OR Freeze holds a note with a spectral freeze. The two ways a freeze
+pedal can hold a sound were compared:
+
+- *Grain or loop with a crossfade*: play back a slice of the input in a
+  loop, crossfading at each turn. Cheap, but the crossfade is heard: a
+  periodic swell or dip at the loop rate (a steady partial whose period
+  does not divide the loop cancels or adds up at the seam), the pick
+  attack of the slice comes back on every turn, and randomising grains
+  to hide it smears the pitch.
+- *Spectral*: take the spectrum of the last frame played, keep each
+  bin's magnitude and move each phase on at its own frequency forever,
+  resynthesising by overlap-add. Nothing repeats, so there is no seam;
+  a steady sine comes out as the same sine for as long as it is held.
+  It costs one inverse FFT per hop, plus a little per layer and bin.
+
+The spectral freeze was chosen. Frames are 85 ms (4096 samples at 44.1
+or 48 kHz, 8192 at 96 kHz: bins of 11.7 Hz, enough to keep the partials
+of a low E apart), Hann windows for analysis and synthesis, hop a
+quarter frame (the squared windows sum to 1.5). The FFT is a
+hand-written radix-2 real transform in `orx_dsp::fft`; the analysis
+(history ring, phase vocoder, overlap-add) is in `orx_dsp::spectral`,
+for a later harmonizer to share.
+
+- *Capture.* The input always runs through a ring of a frame and a
+  quarter. A press analyses three frames an eighth of a frame apart,
+  ending at the press: the magnitude is their RMS, the frequency of each
+  bin the phase vocoder estimate (mean of the two phase advances), the
+  phase that of the last frame. So the freeze holds what was played
+  just before the foot came down, not the pick noise of the next note.
+- *Phase locking.* Each bin belongs to the region of a spectral peak (a
+  bin louder than the two on each side, regions split at the quietest
+  bin between peaks) and moves at the frequency of its peak, not its
+  own estimate: the estimate of a bin more than four bins from its peak
+  aliases, and those sidelobe bins would otherwise come out as faint
+  partials beside the note. With it, a frozen sine nulls against the
+  original sine below -60 dB.
+- *No warm-up, zero latency.* The frames that already overlap the press
+  are synthesised at the press, the first ones continuing the captured
+  phases in time, so the freeze starts at the press in phase with what
+  was playing. The dry path is never delayed and the plugin reports no
+  latency; idle, the output is the input bit for bit.
+- *Fades and layers.* Each layer's gain is evaluated at the centre of
+  each frame and the overlap-add crossfades between frames, so no fade
+  can click. The attack is a quarter sine over Attack; the release falls
+  60 dB per Release, linear in decibels, and the layer is let go at
+  -90 dB. Layers (eight at most, the quietest stolen) are summed in the
+  frequency domain, so eight layers still cost one inverse FFT per hop.
+  Each new layer lowers those already held by Layer Decay over its
+  attack (a raised cosine), so a stack settles instead of growing: after
+  `n` presses the first layer is `n - 1` decays down. With Layer off, a
+  new freeze crossfades over the old one.
+- *Footswitch.* Momentary: frozen while the switch is on (a momentary
+  footswitch held, or a latching one tapped on and off). Latch: each
+  press freezes and layers, holding the switch half a second releases
+  everything (a momentary footswitch is needed). The switch state when
+  the plugin starts is not a press. A release that falls inside a block
+  waits for the first frame at or after its time, so the output does not
+  depend on the block size.
+- *Texture.* Each region's phase takes a random step per hop, up to
+  ±Texture/2 turns, the same for all its bins: partials drift apart and
+  shimmer but each keeps its shape. Uncorrelated frames add up quieter,
+  so a make-up gain, computed from the overlap of the four windows and
+  the correlation `sinc(2π·step)` between frames `d` hops apart, keeps
+  the level (+3.1 dB at 100 %); over 20 s the level stays within 0.2 dB
+  of the note at any texture.
+- *Tone* is applied per bin: 12 dB per octave, a low pass from 20 kHz
+  down to 400 Hz to the left, a high pass from 20 Hz up to 800 Hz to the
+  right, exactly flat at the centre.
+- *Spectrum stream.* Up to 15 times a second, the frozen spectrum on 64
+  log-spaced bands, each the loudest bin with its two neighbours (a
+  Hann-windowed sine's level within 0.1 dB wherever it falls between
+  bins).
+
+Cost: bins are held as complex values rotated by a complex step per hop
+(no sine or cosine per bin), set back to their magnitudes every 64 hops
+against rounding creep. On a desktop x86_64, 34 ns per frame for one
+layer and 170 ns for eight (one inverse FFT of 4096 points and the bin
+sums per 1024 samples); idle, 4 ns. On a Raspberry Pi 5, about three
+times that is expected: under 1 % of a core for one layer, under 3 % for
+eight. The work comes once per hop (21 ms), so it lands in one block:
+about 0.1 ms for one layer and 0.5 ms for eight on a Pi 5, inside a
+block of 64 frames (1.3 ms) or more. A press adds three forward FFTs and
+up to three inverse ones in its block.
+
 SIMD: plain loops over structure-of-arrays chunks, which LLVM vectorises.
 That covers aarch64 (NEON is baseline) and the OpenRig x86_64 image
 (x86-64-v3). Generic x86_64 builds pick AVX2/FMA kernels at run time for
@@ -640,7 +725,7 @@ both paths give the same per-lane results.
 
 The basic plugins (Echo, Plate, Spring, Hall, Shimmer, Swell, EQ, Drive,
 Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger, Envelope Filter,
-Rotary, Octaver, Whammy) are
+Rotary, Octaver, Whammy, Freeze) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give
@@ -723,7 +808,8 @@ The OpenRig OS image ships glibc 2.41. A bundle may only need `libc`,
 `libm`, `libgcc_s`, `libdl`, `libpthread` and the dynamic loader, and no
 symbol newer than the image's glibc; `xtask` reads both from the ELF
 file. The tremolo and the echo need GLIBC_2.33 at most. `log10f` is
-avoided: glibc 2.43 versioned it anew, so `gain_to_db` uses `logf`.
+avoided: glibc 2.43 versioned it anew, so `gain_to_db` uses `logf`;
+`atan2f` too, so `orx_dsp::fft::Complex::arg_turns` uses `atan2` in `f64`.
 Cross builds for the Raspberry Pi 5 link against Debian bookworm's arm64
 glibc (2.36) (`scripts/aarch64-sysroot.sh`), so they can never require
 more than the image has.
