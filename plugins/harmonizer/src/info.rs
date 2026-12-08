@@ -6,24 +6,6 @@ use orx_dsp::scale::Scale;
 use orx_plugin::view::{View, ViewKind};
 use orx_plugin::{Choice, Class, Face, Meter, Param, PluginInfo, Port, Preset, Role, Unit, Version};
 
-/// Latency of the voices against splice quality, in choice order (as OR
-/// Drop's)
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Mode {
-    /// Voices 6 ms behind the guitar
-    Tight = 0,
-    /// 14 ms: cleaner harmonies below the note on the low strings
-    Quality = 1,
-}
-
-impl Mode {
-    pub const ALL: [Mode; 2] = [Mode::Tight, Mode::Quality];
-
-    pub(crate) fn from_value(v: i32) -> Self {
-        if v == 1 { Mode::Quality } else { Mode::Tight }
-    }
-}
-
 /// How the voices' intervals are found: in a scale of the key, or fixed
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Harmony {
@@ -112,6 +94,8 @@ const INTERVALS: &[Choice] = &[
 ];
 
 const VOICES: &[Choice] = &[Choice::new(1.0, "One"), Choice::new(2.0, "Two")];
+/// Latency against splice quality, in the order of
+/// [`orx_dsp::pitch::Mode::from_choice`]
 const MODES: &[Choice] = &[Choice::new(0.0, "Tight"), Choice::new(1.0, "Quality")];
 
 /// Widest detune of a voice, cents

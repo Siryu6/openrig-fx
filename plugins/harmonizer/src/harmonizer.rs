@@ -1,14 +1,15 @@
 //! The plugin: the note tracker, the voices' intervals in the key, two
 //! shifted voices on one analysis, their delays, levels and pans.
 
-use crate::info::{HARMONIZER, Harmony, Mode};
+use crate::info::{HARMONIZER, Harmony};
 use orx_dsp::Smoother;
 use orx_dsp::delay::DelayLine;
+use orx_dsp::math::ms_to_samples;
 use orx_dsp::pitch::{self, Analysis, DETECT_EVERY, Voice};
 use orx_dsp::reader::{Motion, Reader};
 use orx_dsp::smooth::Glide;
 use orx_dsp::xfade::equal_power;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// A note the voices follow is kept while the pitch stays within this
 /// many semitones of it (half a semitone plus a margin, so that vibrato
@@ -48,24 +49,6 @@ struct Ix {
     cents: usize,
     tracking: usize,
     shift: [usize; 2],
-}
-
-fn param(info: &PluginInfo, i: usize) -> Param {
-    match info.ports.get(i).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    }
-}
-
-fn shifter_mode(mode: Mode) -> pitch::Mode {
-    match mode {
-        Mode::Tight => pitch::TIGHT,
-        Mode::Quality => pitch::QUALITY,
-    }
-}
-
-fn samples(ms: f64, rate: f64) -> usize {
-    (ms * rate / 1000.0).round() as usize
 }
 
 /// The note the voices harmonise, from the analysis's pitch: kept within
@@ -145,10 +128,10 @@ impl Part {
     fn new(rate: f64, ix: &Ix, k: usize) -> Self {
         let sr = rate as f32;
         let smoother = |i: usize| {
-            let p = param(&HARMONIZER, i);
+            let p = HARMONIZER.param(i);
             Smoother::new(p.smoothing, sr, p.default)
         };
-        let longest = samples(f64::from(crate::DELAY_MAX_MS), rate);
+        let longest = ms_to_samples(f64::from(crate::DELAY_MAX_MS), rate);
         Self {
             head: Voice::new(rate, pitch::TIGHT),
             target: 0.0,
@@ -184,7 +167,7 @@ pub struct Harmonizer {
     tracker: Tracker,
     parts: [Part; 2],
     dry: Smoother,
-    mode: Mode,
+    mode: pitch::Mode,
     /// Level of the voices: down when the pitch is lost, and its steps
     gate: f32,
     gate_in: f32,
@@ -260,7 +243,7 @@ impl Plugin for Harmonizer {
             shift: [i("v1_shift"), i("v2_shift")],
         };
         let rate = config.sample_rate;
-        let dry = param(&HARMONIZER, ix.dry);
+        let dry = HARMONIZER.param(ix.dry);
         let step = |ms: f64| (1000.0 / (ms * rate)) as f32;
         Self {
             ix,
@@ -270,7 +253,7 @@ impl Plugin for Harmonizer {
             tracker: Tracker::new(rate),
             parts: [Part::new(rate, &ix, 0), Part::new(rate, &ix, 1)],
             dry: Smoother::new(dry.smoothing, rate as f32, 0.01 * dry.default),
-            mode: Mode::Tight,
+            mode: pitch::TIGHT,
             gate: 0.0,
             gate_in: step(FADE_IN_MS),
             gate_out: step(FADE_OUT_MS),
@@ -289,7 +272,7 @@ impl Plugin for Harmonizer {
     fn process(&mut self, ctx: &mut Context<'_>) {
         let ix = self.ix;
         let s = self.settings(ctx);
-        let mode = Mode::from_value(ctx.params.int(ix.mode));
+        let mode = pitch::Mode::from_choice(ctx.params.int(ix.mode));
         let dry = 0.01 * ctx.params.get(ix.dry);
         let glide = ctx.params.get(ix.glide).clamp(crate::GLIDE_MIN_MS, crate::GLIDE_MAX_MS);
         let sr = self.rate as f32;
@@ -310,7 +293,7 @@ impl Plugin for Harmonizer {
             }
             self.retarget(&s);
             for (k, part) in self.parts.iter_mut().enumerate() {
-                part.head.set_mode_now(shifter_mode(mode));
+                part.head.set_mode_now(mode);
                 part.restart(s.delay[k]);
                 part.on = if k < s.count { 1.0 } else { 0.0 };
             }
@@ -321,7 +304,7 @@ impl Plugin for Harmonizer {
                 // Played: each head crossfades to its new centre
                 self.mode = mode;
                 for part in self.parts.iter_mut() {
-                    part.head.set_mode(shifter_mode(mode));
+                    part.head.set_mode(mode);
                 }
             }
             self.retarget(&s);

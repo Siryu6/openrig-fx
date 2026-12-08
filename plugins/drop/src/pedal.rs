@@ -1,10 +1,10 @@
 //! The plugin: the shift and the dive as one gliding pitch, the shifter,
 //! the mix.
 
-use crate::info::{DROP, Mode, SHIFT_MAX, SHIFT_MIN};
+use crate::info::{DROP, SHIFT_MAX, SHIFT_MIN};
 use orx_dsp::Smoother;
 use orx_dsp::pitch::{self as shifter, Shifter};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Glide of the Shift knob, seconds per octave (fast, but no click and no
 /// zipper while turning it)
@@ -20,19 +20,12 @@ struct Ix {
     dive_time: usize,
 }
 
-fn mode_of(mode: Mode) -> shifter::Mode {
-    match mode {
-        Mode::Tight => shifter::TIGHT,
-        Mode::Quality => shifter::QUALITY,
-    }
-}
-
 /// OR Drop
 pub struct DropPedal {
     ix: Ix,
     rate: f64,
     mix: Smoother,
-    mode: Mode,
+    mode: shifter::Mode,
     shifter: Shifter,
     /// Shift now and the one it glides to, semitones
     semis: f64,
@@ -73,16 +66,13 @@ impl Plugin for DropPedal {
             dive_to: i("dive_to"),
             dive_time: i("dive_time"),
         };
-        let mix = match DROP.ports.get(ix.mix).map(|p| p.kind) {
-            Some(PortKind::Param(p)) => p,
-            _ => Param::float(100.0, 0.0, 100.0),
-        };
+        let mix = DROP.param(ix.mix);
         let rate = config.sample_rate;
         Self {
             ix,
             rate,
             mix: Smoother::new(mix.smoothing, rate as f32, mix.default),
-            mode: Mode::Tight,
+            mode: shifter::TIGHT,
             shifter: Shifter::new(rate, shifter::TIGHT),
             semis: 0.0,
             target: 0.0,
@@ -110,7 +100,7 @@ impl Plugin for DropPedal {
         let p = &ctx.params;
         let (shift, dive_to) = (f64::from(p.int(ix.shift)), f64::from(p.int(ix.dive_to)));
         let (dive, dive_time) = (p.on(ix.dive), 0.001 * f64::from(p.get(ix.dive_time)));
-        let mode = Mode::from_value(p.int(ix.mode));
+        let mode = shifter::Mode::from_choice(p.int(ix.mode));
         let mix = p.get(ix.mix);
         // Dive To counts from the shift: an octave down stays an octave
         // below the tuning played, whatever the shift
@@ -119,14 +109,14 @@ impl Plugin for DropPedal {
             self.fresh = false;
             self.mix.reset(mix);
             self.mode = mode;
-            self.shifter.set_mode_now(mode_of(mode));
+            self.shifter.set_mode_now(mode);
             self.dive = dive;
             self.jump_to(target);
         } else {
             self.mix.set_target(mix);
             if mode != self.mode {
                 self.mode = mode;
-                self.shifter.set_mode(mode_of(mode));
+                self.shifter.set_mode(mode);
             }
             // The dive glides over its time, both ways; the knob glides at
             // a fixed rate per octave

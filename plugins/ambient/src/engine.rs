@@ -12,7 +12,7 @@ use orx_dsp::pitch::{self, Shifter};
 use orx_dsp::reader::{Motion, Reader};
 use orx_dsp::reverb::{DecayBands, SILENCE, mix_gains};
 use orx_dsp::xfade::{Fade, equal_power};
-use orx_plugin::{Context, Param, PluginInfo, PortKind};
+use orx_plugin::{Context, Param, PluginInfo};
 
 /// Decay and filter coefficients follow their controls on this grid of
 /// samples (counted by the plugin, so the output does not depend on the
@@ -59,10 +59,7 @@ const GLIDE_S_PER_OCTAVE: f64 = 0.1;
 
 fn param(info: &PluginInfo, symbol: &str) -> (usize, Param) {
     let i = info.port_index(symbol).unwrap_or(usize::MAX);
-    match info.ports.get(i).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => (i, p),
-        _ => (i, Param::float(0.0, 0.0, 1.0)),
-    }
+    (i, info.param(i))
 }
 
 /// One shifted line

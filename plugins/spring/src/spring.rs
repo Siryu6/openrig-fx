@@ -11,7 +11,7 @@ use orx_dsp::filter::onepole::OnePole;
 use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::reverb::{SILENCE, mix_gains};
 use orx_dsp::xfade::Fade;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Coefficients follow their controls on this grid of samples (counted by
 /// the plugin, so the output does not depend on the block size)
@@ -70,13 +70,6 @@ impl Ix {
             high_cut: i("high_cut"),
             mix: i("mix"),
         }
-    }
-}
-
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
     }
 }
 
@@ -150,7 +143,7 @@ impl Plugin for Spring {
         let ix = Ix::of(info);
         let sr = config.sample_rate;
         let smoothers = Self::ports(ix).map(|i| {
-            let p = param(info, i);
+            let p = info.param(i);
             Smoother::new(p.smoothing, sr as f32, p.default)
         });
         let longest = LOOSE_S * sr * SPRINGS.iter().map(|s| s.0).fold(1.0, f64::max);

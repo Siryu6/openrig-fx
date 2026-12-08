@@ -5,9 +5,10 @@ use crate::analog::{Divider, Octaves};
 use crate::info::{Mode, OCTAVER};
 use orx_dsp::Smoother;
 use orx_dsp::filter::swept::{SweptSvf, warp};
+use orx_dsp::math::ms_to_samples;
 use orx_dsp::pitch::{self, Analysis, Voice};
 use orx_dsp::xfade::Fade;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Mode of the poly voices: the low latency one
 pub const POLY_MODE: pitch::Mode = pitch::TIGHT;
@@ -26,13 +27,6 @@ struct Ix {
     tone: usize,
     note: usize,
     tracking: usize,
-}
-
-fn param(info: &PluginInfo, i: usize) -> Param {
-    match info.ports.get(i).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    }
 }
 
 /// OR Octaver
@@ -81,10 +75,10 @@ impl Plugin for Octaver {
         let rate = config.sample_rate;
         let sr = rate as f32;
         let levels = ix.levels.map(|i| {
-            let p = param(&OCTAVER, i);
+            let p = OCTAVER.param(i);
             Smoother::new(p.smoothing, sr, 0.01 * p.default)
         });
-        let tone = param(&OCTAVER, ix.tone);
+        let tone = OCTAVER.param(ix.tone);
         Self {
             ix,
             rate,
@@ -95,7 +89,7 @@ impl Plugin for Octaver {
             tone: Smoother::new(tone.smoothing, sr, tone.default),
             tone_filter: SweptSvf::default(),
             mode: Mode::Analog,
-            fade: Fade::new((MODE_FADE_MS * 0.001 * rate).round() as usize, false),
+            fade: Fade::new(ms_to_samples(MODE_FADE_MS, rate), false),
             fresh: true,
         }
     }

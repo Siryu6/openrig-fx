@@ -12,7 +12,7 @@ use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::reader::{Motion, Reader};
 use orx_dsp::reverb::{DecayBands, SILENCE, mix_gains};
 use orx_dsp::xfade::Fade;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Decay and filter coefficients follow their controls on this grid of
 /// samples (counted by the plugin, so the output does not depend on the
@@ -69,13 +69,6 @@ impl Ix {
             mix: i("mix"),
             freeze: i("freeze"),
         }
-    }
-}
-
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
     }
 }
 
@@ -206,7 +199,7 @@ impl Plugin for Hall {
         let sr = config.sample_rate;
         let ports = Self::ports(ix);
         let smoothers = core::array::from_fn(|k| {
-            let p = param(info, ports[k]);
+            let p = info.param(ports[k]);
             // The per-sample ones are percentages, used as factors
             let scale = if k < CONTROL_RATE { 0.01 } else { 1.0 };
             Smoother::new(p.smoothing, sr as f32, p.default * scale)

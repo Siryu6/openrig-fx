@@ -12,7 +12,7 @@ use orx_dsp::math::{cos_turns, db_to_gain, sin_turns};
 use orx_dsp::modulation::Rotor;
 use orx_dsp::oversample::{HalfbandDesign, Stage2x};
 use orx_dsp::{Smoother, Smoothing};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Speed of sound, m/s
 pub(crate) const SOUND: f32 = 343.0;
@@ -301,13 +301,6 @@ impl Ix {
     }
 }
 
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    }
-}
-
 /// Target speeds of the horn and the drum, Hz
 pub(crate) fn targets(fast: bool, brake: bool, slow_hz: f64, fast_hz: f64) -> (f64, f64) {
     if brake {
@@ -367,7 +360,7 @@ impl Plugin for Rotary {
         let ix = Ix::of(info);
         let sr = config.sample_rate;
         let smoother = |i: usize| {
-            let p = param(info, i);
+            let p = info.param(i);
             Smoother::new(p.smoothing, sr as f32, p.default)
         };
         let gains = Smoothing::Linear { ms: 30.0 };

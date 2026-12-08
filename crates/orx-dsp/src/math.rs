@@ -3,6 +3,12 @@
 /// 2π
 pub const TAU: f32 = core::f32::consts::TAU;
 
+/// Whole samples in `ms` milliseconds at `rate`, rounded
+#[inline]
+pub fn ms_to_samples(ms: f64, rate: f64) -> usize {
+    (ms * rate / 1000.0).round() as usize
+}
+
 /// Linear gain of a level in dB
 #[inline]
 pub fn db_to_gain(db: f32) -> f32 {

@@ -15,8 +15,6 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub const ALL: [Mode; 2] = [Mode::Analog, Mode::Poly];
-
     pub(crate) fn from_value(v: i32) -> Self {
         if v == 1 { Mode::Poly } else { Mode::Analog }
     }

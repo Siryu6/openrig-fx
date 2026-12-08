@@ -26,4 +26,4 @@ mod info;
 pub use harmonizer::{
     CONFIRM, FADE_IN_MS, FADE_OUT_MS, HOLD_MS, Harmonizer, KEEP_WITHIN, OCTAVE_CONFIRM, VOICE_FADE_MS,
 };
-pub use info::{DELAY_MAX_MS, DETUNE, GLIDE_MAX_MS, GLIDE_MIN_MS, HARMONIZER, Harmony, Mode};
+pub use info::{DELAY_MAX_MS, DETUNE, GLIDE_MAX_MS, GLIDE_MIN_MS, HARMONIZER, Harmony};

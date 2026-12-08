@@ -3,7 +3,7 @@
 use crate::engine::Engine;
 use crate::info::{FREEZE_INFO, HOLD_TO_RELEASE_S, Mode, SPECTRUM_BINS};
 use orx_dsp::Smoother;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 #[derive(Debug, Clone, Copy)]
 struct Ix {
@@ -60,10 +60,7 @@ impl Plugin for Freeze {
         };
         let rate = config.sample_rate;
         let smoother = |i: usize| {
-            let p = match FREEZE_INFO.ports.get(i).map(|p| p.kind) {
-                Some(PortKind::Param(p)) => p,
-                _ => Param::float(100.0, 0.0, 100.0),
-            };
+            let p = FREEZE_INFO.param(i);
             Smoother::new(p.smoothing, rate as f32, p.default)
         };
         Self {
