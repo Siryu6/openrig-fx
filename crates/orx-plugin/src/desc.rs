@@ -523,6 +523,13 @@ impl PluginInfo {
         self.ports.iter().position(|p| p.symbol == symbol)
     }
 
+    /// The parameter of port `index` (a plain 0 to 1 float when the port
+    /// is not a parameter or does not exist), for a plugin to build its
+    /// smoothers from its description
+    pub fn param(&self, index: usize) -> Param {
+        self.ports.get(index).and_then(Port::as_param).copied().unwrap_or(Param::float(0.0, 0.0, 1.0))
+    }
+
     /// Indices of the ports of one kind
     pub fn indices<'a>(&'a self, f: impl Fn(&PortKind) -> bool + 'a) -> impl Iterator<Item = usize> + 'a {
         self.ports.iter().enumerate().filter(move |(_, p)| f(&p.kind)).map(|(i, _)| i)

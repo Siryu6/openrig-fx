@@ -19,6 +19,6 @@
 mod info;
 mod pedal;
 
-pub use info::{DROP, Mode, SHIFT_MAX, SHIFT_MIN};
+pub use info::{DROP, SHIFT_MAX, SHIFT_MIN};
 pub use orx_dsp::pitch as shifter;
 pub use pedal::{DropPedal, SHIFT_GLIDE_S};

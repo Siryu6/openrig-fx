@@ -1,10 +1,10 @@
 //! The plugin: the pedal's bend, one shifter (two in series past an
 //! octave up), the mix.
 
-use crate::info::{Mode, WHAMMY};
+use crate::info::WHAMMY;
 use orx_dsp::Smoother;
 use orx_dsp::pitch::{self, Analysis, Voice};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Widest interval one shifter covers upward, semitones (its ratio of 2)
 pub const ONE_STAGE: f32 = 12.0;
@@ -27,30 +27,16 @@ struct Ix {
     tracking: usize,
 }
 
-fn param(info: &PluginInfo, i: usize) -> Param {
-    match info.ports.get(i).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    }
-}
-
-fn shifter_mode(mode: Mode) -> pitch::Mode {
-    match mode {
-        Mode::Tight => pitch::TIGHT,
-        Mode::Quality => pitch::QUALITY,
-    }
-}
-
 /// How the shift is made: the latency mode and one or two shifters
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 struct Layout {
-    mode: Mode,
+    mode: pitch::Mode,
     stages: usize,
 }
 
 impl Layout {
     fn latency(&self, rate: f64) -> usize {
-        self.stages * shifter_mode(self.mode).latency(rate)
+        self.stages * self.mode.latency(rate)
     }
 }
 
@@ -107,7 +93,7 @@ pub struct Whammy {
 impl Whammy {
     fn apply(&mut self, layout: Layout) {
         self.layout = layout;
-        let mode = shifter_mode(layout.mode);
+        let mode = layout.mode;
         for v in self.voices.iter_mut() {
             v.set_mode_now(mode);
         }
@@ -123,7 +109,10 @@ impl Whammy {
     /// The layout the settings ask for
     fn wanted(&self, ctx: &Context<'_>) -> Layout {
         let highest = ctx.params.get(self.ix.heel).max(self.toe(ctx, ctx.params.get(self.ix.detune)));
-        Layout { mode: Mode::from_value(ctx.params.int(self.ix.mode)), stages: if highest > ONE_STAGE { 2 } else { 1 } }
+        Layout {
+            mode: pitch::Mode::from_choice(ctx.params.int(self.ix.mode)),
+            stages: if highest > ONE_STAGE { 2 } else { 1 },
+        }
     }
 }
 
@@ -147,10 +136,10 @@ impl Plugin for Whammy {
         let rate = config.sample_rate;
         let sr = rate as f32;
         let smoother = |i: usize, scale: f32| {
-            let p = param(&WHAMMY, i);
+            let p = WHAMMY.param(i);
             Smoother::new(p.smoothing, sr, scale * p.default)
         };
-        let layout = Layout { mode: Mode::Tight, stages: 1 };
+        let layout = Layout { mode: pitch::TIGHT, stages: 1 };
         Self {
             ix,
             rate,

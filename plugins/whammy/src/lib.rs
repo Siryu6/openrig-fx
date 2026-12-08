@@ -16,5 +16,5 @@
 mod info;
 mod whammy;
 
-pub use info::{DETUNE, GLIDE_MAX_MS, GLIDE_MIN_MS, INTERVAL, Mode, WHAMMY};
+pub use info::{DETUNE, GLIDE_MAX_MS, GLIDE_MIN_MS, INTERVAL, WHAMMY};
 pub use whammy::{ONE_STAGE, REBUILD_FADE_MS, Whammy};

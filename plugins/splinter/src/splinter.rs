@@ -11,7 +11,7 @@ use crate::tape::Tape;
 use orx_dsp::Smoother;
 use orx_dsp::delay::DelayLine;
 use orx_plugin::view::StreamContent;
-use orx_plugin::{Config, Context, EventKind, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, EventKind, Plugin, PluginInfo};
 
 /// A press this long after a grid line still starts on that line,
 /// seconds (at most a quarter of the slice)
@@ -42,13 +42,6 @@ struct Ix {
     quantize: usize,
     tempo: usize,
     grid: usize,
-}
-
-fn param(index: usize) -> Param {
-    match SPLINTER.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    }
 }
 
 /// A press waiting for its grid line
@@ -161,7 +154,7 @@ impl Plugin for Splinter {
         // The tape's longest delay, and a capture starting in the past
         let ring_len = Tape::max_delay(STOP_MAX_BEATS * beat_max).max((LATE_S * rate) + slicer.edge() as f64);
         let smoother = |i: usize| {
-            let p = param(i);
+            let p = SPLINTER.param(i);
             Smoother::new(p.smoothing, rate as f32, p.default)
         };
         Self {

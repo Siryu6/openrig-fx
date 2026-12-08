@@ -12,7 +12,7 @@ use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::math::{db_to_gain, gain_to_db};
 use orx_dsp::reader::{Motion, Reader};
 use orx_dsp::xfade::Fade;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Filter coefficients follow their controls on this grid of samples
 /// (counted by the plugin, so the output does not depend on block sizes)
@@ -81,13 +81,6 @@ impl Ix {
             delay_ms: i("delay_ms"),
             ducking: i("ducking"),
         }
-    }
-}
-
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
     }
 }
 
@@ -267,7 +260,7 @@ impl<const C: usize> Plugin for Echo<C> {
         let ix = Ix::of(info);
         let sr = config.sample_rate;
         let smoother = |i: usize| {
-            let p = param(info, i);
+            let p = info.param(i);
             Smoother::new(p.smoothing, sr as f32, p.default)
         };
         let longest = (f64::from(MAX_SYNC_MS) * 0.001 + MAX_DEPTH_S) * sr;

@@ -6,7 +6,7 @@ use crate::info::{DRIVE, Mode};
 use orx_dsp::Smoother;
 use orx_dsp::xfade::Fade;
 use orx_plugin::calibration::{self, InputCalibration};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Filter coefficients and gain ramps follow the controls on this grid of
 /// samples (counted by the plugin: the output does not depend on the
@@ -44,13 +44,6 @@ impl Ix {
     }
 }
 
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    }
-}
-
 /// OR Drive
 pub struct Drive {
     ix: Ix,
@@ -85,7 +78,7 @@ impl Plugin for Drive {
         let ix = Ix::of(info);
         let sr = config.sample_rate;
         let smoothers = ix.smoothed().map(|i| {
-            let p = param(info, i);
+            let p = info.param(i);
             Smoother::new(p.smoothing, sr as f32, p.default)
         });
         Self {

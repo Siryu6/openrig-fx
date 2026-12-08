@@ -12,7 +12,7 @@ use orx_dsp::math::sin_turns;
 use orx_dsp::reader::{Motion, Reader};
 use orx_dsp::reverb::{SILENCE, mix_gains};
 use orx_dsp::xfade::Fade;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Decay and filter coefficients follow their controls on this grid of
 /// samples (counted by the plugin, so the output does not depend on the
@@ -57,13 +57,6 @@ impl Ix {
             mix: i("mix"),
             freeze: i("freeze"),
         }
-    }
-}
-
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
     }
 }
 
@@ -147,7 +140,7 @@ impl Plugin for Plate {
         let ix = Ix::of(info);
         let sr = config.sample_rate;
         let smoothers = Self::ports(ix).map(|i| {
-            let p = param(info, i);
+            let p = info.param(i);
             Smoother::new(p.smoothing, sr as f32, p.default)
         });
         let longest = (f64::from(MAX_PREDELAY_MS) * 0.001 * sr).ceil() as usize + 4;

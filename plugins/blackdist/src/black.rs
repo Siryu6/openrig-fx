@@ -5,7 +5,7 @@ use crate::info::{BLACK_DIST, Voicing};
 use orx_dsp::Smoother;
 use orx_dsp::math::db_to_gain;
 use orx_plugin::calibration::{self, InputCalibration};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Output gain matching the circuit to the bypassed level at the middle
 /// of Distortion, dB (measured on a guitar at −10 dBFS peaks, see the level
@@ -22,10 +22,7 @@ struct Ix {
 }
 
 fn smoother(index: usize, sample_rate: f64) -> Smoother {
-    let p = match BLACK_DIST.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    };
+    let p = BLACK_DIST.param(index);
     Smoother::new(p.smoothing, sample_rate as f32, p.default)
 }
 

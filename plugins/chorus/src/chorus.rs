@@ -9,7 +9,7 @@ use orx_dsp::math::db_to_gain;
 use orx_dsp::noise::Rng;
 use orx_dsp::xfade::Fade;
 use orx_dsp::{Smoother, Smoothing};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Centre of the sweep and its largest excursion either side, ms
 const CENTER_MS: f64 = 7.0;
@@ -56,13 +56,6 @@ impl Ix {
             spread: info.port_index("spread"),
             phase: i("lfo_phase"),
         }
-    }
-}
-
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
     }
 }
 
@@ -124,7 +117,7 @@ impl<const C: usize> Plugin for Chorus<C> {
         let ix = Ix::of(info);
         let sr = config.sample_rate;
         let smoother = |i: usize| {
-            let p = param(info, i);
+            let p = info.param(i);
             Smoother::new(p.smoothing, sr as f32, p.default)
         };
         let longest = ((CENTER_MS + SWEEP_MS + 1.0) * 0.001 * sr).ceil() as usize + 4;

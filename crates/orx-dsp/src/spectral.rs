@@ -40,12 +40,6 @@ pub fn wrap_turns(x: f64) -> f64 {
     x - (x + 0.5).floor()
 }
 
-/// `x` wrapped to [-0.5, 0.5) turns
-#[inline]
-pub fn wrap_turns_f32(x: f32) -> f32 {
-    x - (x + 0.5).floor()
-}
-
 /// Frequency of bin `k` of an `n`-point frame, turns per sample, from the
 /// phase advance `advance` (turns) between two frames `hop` samples apart:
 /// the bin's centre plus the deviation the advance shows. Unambiguous for

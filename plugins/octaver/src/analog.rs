@@ -33,7 +33,8 @@
 
 use orx_dsp::filter::onepole::OnePole;
 use orx_dsp::filter::swept::{SweptSvf, warp};
-use orx_dsp::math::flush_tiny;
+use orx_dsp::math::{flush_tiny, ms_to_samples};
+use orx_dsp::modulation::pole;
 use orx_dsp::pitch::Analysis;
 
 /// Cutoff of the tracking low pass over the fundamental
@@ -72,10 +73,6 @@ pub const SUB_GAIN: f32 = 1.5;
 pub const UP_GAIN: f32 = 2.0;
 /// High pass removing the rectifier's DC, Hz
 const UP_DC_HZ: f64 = 40.0;
-
-fn pole(ms: f64, rate: f64) -> f32 {
-    (1.0 - (-1000.0 / (ms * rate)).exp()) as f32
-}
 
 /// The dividers and the rectifier
 pub struct Divider {
@@ -162,7 +159,7 @@ impl Divider {
     }
 
     fn samples(&self, ms: f64) -> usize {
-        (ms * 0.001 * self.rate).round() as usize
+        ms_to_samples(ms, self.rate)
     }
 
     /// Follow the note found by the analysis (called once a block: the

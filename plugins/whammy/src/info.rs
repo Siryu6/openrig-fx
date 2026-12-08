@@ -5,23 +5,8 @@ use orx_dsp::Smoothing;
 use orx_plugin::view::{View, ViewKind};
 use orx_plugin::{Choice, Class, Face, Meter, Param, PluginInfo, Port, Preset, Role, Unit, Version};
 
-/// Latency against splice quality, in choice order (as OR Drop's)
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Mode {
-    /// 6 ms (12 ms past an octave up)
-    Tight = 0,
-    /// 14 ms (28 ms past an octave up): cleaner octaves down
-    Quality = 1,
-}
-
-impl Mode {
-    pub const ALL: [Mode; 2] = [Mode::Tight, Mode::Quality];
-
-    pub(crate) fn from_value(v: i32) -> Self {
-        if v == 1 { Mode::Quality } else { Mode::Tight }
-    }
-}
-
+/// Latency against splice quality, in the order of
+/// [`orx_dsp::pitch::Mode::from_choice`]
 const MODES: &[Choice] = &[Choice::new(0.0, "Tight"), Choice::new(1.0, "Quality")];
 
 /// Widest interval at the heel or the toe, semitones

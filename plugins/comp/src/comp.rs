@@ -6,7 +6,7 @@
 use crate::info::{COMP, METER_DB};
 use orx_dsp::Smoother;
 use orx_dsp::math::{db_to_gain, gain_to_db};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// Levels below this count as silence in the detector, dB
 const SILENCE_DB: f32 = -120.0;
@@ -69,9 +69,9 @@ impl Plugin for Comp {
             reduction: i("reduction"),
         };
         let sr = config.sample_rate;
-        let smoother = |index: usize| match COMP.ports.get(index).map(|p| p.kind) {
-            Some(PortKind::Param(p)) => Smoother::new(p.smoothing, sr as f32, p.default),
-            _ => Smoother::new(Param::float(0.0, 0.0, 1.0).smoothing, sr as f32, 0.0),
+        let smoother = |index: usize| {
+            let p = COMP.param(index);
+            Smoother::new(p.smoothing, sr as f32, p.default)
         };
         Self { ix, sample_rate: sr, reduction: 0.0, level: smoother(ix.level), mix: smoother(ix.mix), fresh: true }
     }

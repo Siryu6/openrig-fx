@@ -8,7 +8,7 @@ use orx_dsp::filter::svf::{Svf, SvfCoeffs};
 use orx_dsp::math::db_to_gain;
 use orx_dsp::xfade::Fade;
 use orx_plugin::view::Value;
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo, PortKind};
 use std::marker::PhantomData;
 
 /// Cut filters fade in and out over this time
@@ -49,10 +49,7 @@ impl Control {
             Value::Fixed(v) => Control::Fixed(v),
             Value::Port(symbol) => {
                 let index = info.port_index(symbol).unwrap_or(usize::MAX);
-                let p = match info.ports.get(index).map(|p| p.kind) {
-                    Some(PortKind::Param(p)) => p,
-                    _ => Param::float(0.0, 0.0, 1.0),
-                };
+                let p = info.param(index);
                 Control::Port(index, Smoother::new(p.smoothing, sample_rate as f32, p.default))
             }
         }

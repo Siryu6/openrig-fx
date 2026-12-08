@@ -34,6 +34,7 @@
 //! input audio, resampled and spliced.
 
 use crate::alloc;
+use crate::math::ms_to_samples as samples;
 
 /// Centre delay and longest crossfade of a mode, ms
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -43,6 +44,11 @@ pub struct Mode {
 }
 
 impl Mode {
+    /// The mode picked on a plugin's Mode choice port: 0 Tight, 1 Quality
+    pub fn from_choice(value: i32) -> Self {
+        if value == 1 { QUALITY } else { TIGHT }
+    }
+
     /// The latency of a voice in this mode at `rate`, samples
     pub fn latency(&self, rate: f64) -> usize {
         samples(self.delay_ms, rate)
@@ -166,10 +172,6 @@ enum Lag {
     Rest,
 }
 
-fn samples(ms: f64, rate: f64) -> usize {
-    (ms * rate / 1000.0).round() as usize
-}
-
 /// The input of one or more pitch-shifted voices: the audio history every
 /// [`Voice`] reads from, and the period detector they splice on. Feed it
 /// one sample with [`Analysis::push`], then run each voice on it.
@@ -240,11 +242,6 @@ impl Analysis {
     /// Sample rate, Hz
     pub fn rate(&self) -> f64 {
         self.rate
-    }
-
-    /// Longest period the detector finds, samples
-    pub fn longest_period(&self) -> usize {
-        self.cap
     }
 
     /// Period of the pitch in the newest input, fractional samples, when
@@ -616,11 +613,6 @@ impl Shifter {
     /// Latency of the shifted signal: its delay swings around this
     pub fn latency(&self) -> usize {
         self.voice.latency()
-    }
-
-    /// Longest period the detector finds, samples
-    pub fn longest_period(&self) -> usize {
-        self.analysis.longest_period()
     }
 
     /// Period the splices use now, samples

@@ -8,7 +8,7 @@ use orx_dsp::lfo::{Phasor, sine, triangle};
 use orx_dsp::math::db_to_gain;
 use orx_dsp::xfade::Fade;
 use orx_dsp::{Smoother, Smoothing};
-use orx_plugin::{Config, Context, Param, Plugin, PluginInfo, PortKind};
+use orx_plugin::{Config, Context, Plugin, PluginInfo};
 
 /// BBD sweep at full depth: a decade of delay above Manual
 const SPAN_OCTAVES: f32 = core::f32::consts::LOG2_10;
@@ -86,13 +86,6 @@ impl Ix {
     }
 }
 
-fn param(info: &PluginInfo, index: usize) -> Param {
-    match info.ports.get(index).map(|p| p.kind) {
-        Some(PortKind::Param(p)) => p,
-        _ => Param::float(0.0, 0.0, 1.0),
-    }
-}
-
 /// One channel's state
 struct Channel {
     bbd: bbd::Line,
@@ -157,7 +150,7 @@ impl<const C: usize> Plugin for Flanger<C> {
         let ix = Ix::of(info);
         let sr = config.sample_rate;
         let smoother = |i: usize| {
-            let p = param(info, i);
+            let p = info.param(i);
             Smoother::new(p.smoothing, sr as f32, p.default)
         };
         let reference = tz_reference(sr);
