@@ -38,6 +38,7 @@ plugins and as JACK standalone programs. They are the in-house effects of
 | OR Black Dist | Circuit model of the classic op-amp hard-clipping distortion: high-gain op-amp with its gain-bandwidth, slew rate and rails, diodes to ground solved per sample, passive filter, 8x oversampled; OpenRig diode selector (silicon, LED, none: rail clipping), level-matched |
 | OR Drop | Down-tuning, octaves and momentary dives in the time domain (pitch-synchronous splices of a delay line, no filterbank): -24 to +12 semitones, Dive toggle with its own target and glide time, Mix with a phase-aligned dry; Tight (6 ms) and Quality (14 ms) modes, latency reported to the host |
 | OR Octaver | Octaves below and above, two ways: Analog, flip-flops dividing the tracked fundamental by two and four as in the classic analog octave pedals (zero latency, gated with the note, rectified octave up), and Poly, three pitch-shifted voices from one analysis so chords come through (6 ms, reported to the host); direct, -1, -2 and +1 octave levels, tone on the octaves, tracked note and tracking meters |
+| OR Whammy | Expression-pedal pitch bends in the manner of the classic whammy pedals: heel and toe intervals from -24 to +24 semitones (two shifters in series past an octave up), detune at the toe in cents, glide on an S-curve, mix with a phase-aligned dry for harmonies; Tight (6 ms) and Quality (14 ms) modes, latency reported to the host; bend, tracked note and tracking meters |
 | OR Splinter | Tempo-synced glitch on a footswitch: beat repeats of 1/4 to 1/32 (triplets included) with repeat count, decay and pitch step per repeat, reverse, tape stop and spin-up in beats; chop patterns (metal gallop, breakdown), bit and sample-rate crush, repeatable chaos; quantised to the host bar or its own tempo, forgiving a late press, zero latency, step grid view |
 
 ![OR Green Drive in OpenRig's editor](docs/img/green-drive.png)
@@ -94,6 +95,7 @@ and other 64-bit ARM boards.
 | `plugins/blackdist` | OR Black Dist (`lv2/`: its LV2 library) |
 | `plugins/drop` | OR Drop (`lv2/`: its LV2 library) |
 | `plugins/octaver` | OR Octaver (`lv2/`: its LV2 library) |
+| `plugins/whammy` | OR Whammy (`lv2/`: its LV2 library) |
 | `plugins/splinter` | OR Splinter (`lv2/`: its LV2 library) |
 | `apps/orx-run` | `orx-run`, the JACK standalone |
 | `xtask` | `cargo xtask`: bundle assembly and validation |
@@ -131,6 +133,7 @@ cargo bench -p orx-green-drive
 cargo bench -p orx-black-dist
 cargo bench -p orx-drop
 cargo bench -p orx-octaver
+cargo bench -p orx-whammy
 ```
 
 `ORX_BLESS=1 cargo test` rewrites the golden files after an intended change

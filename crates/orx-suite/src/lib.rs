@@ -116,6 +116,13 @@ pub const BUNDLES: &[BundleDef] = &[
         plugins: &[Entry::of::<orx_octaver::Octaver>()],
     },
     BundleDef {
+        name: "or-whammy",
+        package: "orx-whammy-lv2",
+        lib: "or_whammy",
+        tests: &["orx-whammy"],
+        plugins: &[Entry::of::<orx_whammy::Whammy>()],
+    },
+    BundleDef {
         name: "or-splinter",
         package: "orx-splinter-lv2",
         lib: "or_splinter",

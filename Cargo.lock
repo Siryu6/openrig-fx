@@ -489,6 +489,7 @@ dependencies = [
  "orx-tremolo",
  "orx-vibe",
  "orx-wah",
+ "orx-whammy",
 ]
 
 [[package]]
@@ -551,6 +552,24 @@ version = "0.3.0"
 dependencies = [
  "orx-lv2",
  "orx-wah",
+]
+
+[[package]]
+name = "orx-whammy"
+version = "0.3.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-whammy-lv2"
+version = "0.3.0"
+dependencies = [
+ "orx-lv2",
+ "orx-whammy",
 ]
 
 [[package]]
