@@ -44,6 +44,8 @@ members = [
     "plugins/blackdist/lv2",
     "plugins/drop",
     "plugins/drop/lv2",
+    "plugins/octaver",
+    "plugins/octaver/lv2",
     "plugins/splinter",
     "plugins/splinter/lv2",
     "plugins/ambient",
@@ -89,6 +91,7 @@ orx-comp = { path = "plugins/comp" }
 orx-green-drive = { path = "plugins/greendrive" }
 orx-black-dist = { path = "plugins/blackdist" }
 orx-drop = { path = "plugins/drop" }
+orx-octaver = { path = "plugins/octaver" }
 orx-splinter = { path = "plugins/splinter" }
 orx-ambient = { path = "plugins/ambient" }
 orx-rotary = { path = "plugins/rotary" }

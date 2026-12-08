@@ -109,6 +109,13 @@ pub const BUNDLES: &[BundleDef] = &[
         plugins: &[Entry::of::<orx_drop::DropPedal>()],
     },
     BundleDef {
+        name: "or-octaver",
+        package: "orx-octaver-lv2",
+        lib: "or_octaver",
+        tests: &["orx-octaver"],
+        plugins: &[Entry::of::<orx_octaver::Octaver>()],
+    },
+    BundleDef {
         name: "or-splinter",
         package: "orx-splinter-lv2",
         lib: "or_splinter",

@@ -1,0 +1,13 @@
+# Port lock of https://openrig.eu/plugins/octaver: append only, never edit a line
+0 in audio-in
+1 out audio-out
+2 mode control-in
+3 direct control-in
+4 sub1 control-in
+5 sub2 control-in
+6 up control-in
+7 tone control-in
+8 enabled enabled
+9 latency latency
+10 note control-out
+11 tracking control-out

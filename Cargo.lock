@@ -326,6 +326,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-octaver"
+version = "0.3.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-octaver-lv2"
+version = "0.3.0"
+dependencies = [
+ "orx-lv2",
+ "orx-octaver",
+]
+
+[[package]]
 name = "orx-phaser"
 version = "0.3.0"
 dependencies = [
@@ -461,6 +479,7 @@ dependencies = [
  "orx-gate",
  "orx-green-drive",
  "orx-hall",
+ "orx-octaver",
  "orx-phaser",
  "orx-plate",
  "orx-plugin",
