@@ -7,7 +7,9 @@ use orx_dsp::Smoothing;
 use crate::view::{Face, Role, View};
 
 /// Version of a plugin, LV2 style: the major version is part of the URI
-/// (a new major is a new plugin); `minor` and `micro` follow the crate.
+/// (a new major is a new plugin); `minor` and `micro` go up in each
+/// release that changes the plugin (`cargo xtask versions`), so that hosts
+/// keep the newest of two copies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Version {
     pub minor: u32,

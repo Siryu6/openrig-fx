@@ -87,7 +87,7 @@ pub static WAH: PluginInfo = PluginInfo {
     name: "OR Wah",
     description: "Expression-pedal wah in the manner of the classic inductor pedals: a resonant peak swept from about 350 Hz at the heel to 2.2 kHz at the toe, its Q and level changing along the way. Vintage and modern voicings, heel and toe frequencies, resonance. Map the Pedal control to an expression pedal.",
     class: Class::Filter,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

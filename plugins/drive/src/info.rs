@@ -60,7 +60,7 @@ pub static DRIVE: PluginInfo = PluginInfo {
     name: "OR Drive",
     description: "Boost, overdrive, distortion and fuzz modelled on how their circuits behave, anti-aliased (4x oversampling and antiderivative clipping), with a tone control voiced per circuit. Zero latency.",
     class: Class::Distortion,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

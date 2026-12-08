@@ -97,7 +97,7 @@ pub static MONO: PluginInfo = PluginInfo {
     name: "OR Vibe",
     description: DESCRIPTION,
     class: Class::Modulator,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
@@ -123,7 +123,7 @@ pub static STEREO: PluginInfo = PluginInfo {
     name: "OR Vibe Stereo",
     description: "Stereo version of OR Vibe: one lamp sweeps the phase stages of both channels together.",
     class: Class::Modulator,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

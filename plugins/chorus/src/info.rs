@@ -143,7 +143,7 @@ pub static MONO: PluginInfo = PluginInfo {
     name: "OR Chorus",
     description: DESCRIPTION,
     class: Class::Chorus,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
@@ -175,7 +175,7 @@ pub static STEREO: PluginInfo = PluginInfo {
     name: "OR Chorus Stereo",
     description: "Stereo version of OR Chorus: one voice per channel, the right channel's LFO a set phase after the left's for width.",
     class: Class::Chorus,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

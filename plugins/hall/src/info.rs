@@ -175,7 +175,7 @@ pub static HALL: PluginInfo = PluginInfo {
     name: "OR Hall",
     description: "Room, hall and cathedral reverb: early reflections shaped for each space, then a dense, modulated eight-line late reverb with the decay set in seconds for the lows, the mids and the highs, size, pre-delay, filters on the reverb, freeze, and a tail that rings out when bypassed.",
     class: Class::Reverb,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

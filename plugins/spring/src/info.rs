@@ -109,7 +109,7 @@ pub static SPRING: PluginInfo = PluginInfo {
     name: "OR Spring",
     description: "Spring reverb: the dispersive chirps of an amp's spring tank, with dwell driving the springs, tension, the bright drip, one to three springs spread to stereo, filters on the reverb, and a tail that rings out when bypassed.",
     class: Class::Reverb,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

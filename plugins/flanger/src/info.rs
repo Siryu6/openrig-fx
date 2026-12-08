@@ -206,7 +206,7 @@ pub static MONO: PluginInfo = PluginInfo {
     name: "OR Flanger",
     description: DESCRIPTION,
     class: Class::Flanger,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
@@ -240,7 +240,7 @@ pub static STEREO: PluginInfo = PluginInfo {
     name: "OR Flanger Stereo",
     description: "Stereo version of OR Flanger: one flanger per channel, the right channel's LFO a set phase after the left's.",
     class: Class::Flanger,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

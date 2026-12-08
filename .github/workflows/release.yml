@@ -31,6 +31,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The previous release tag, for `cargo xtask versions`
+          fetch-depth: 0
       - name: The tag matches the workspace version
         env:
           TAG: ${{ github.ref_name }}
@@ -41,6 +44,9 @@ jobs:
             exit 1
           fi
       - uses: dtolnay/rust-toolchain@stable
+      # Every plugin changed since the previous release has a higher LV2
+      # version: hosts keep the highest of two copies
+      - run: cargo xtask versions
       - uses: ./.github/actions/lv2-tools
       # Tests, release build, assembly and every check; a missing tool fails
       - run: cargo xtask bundle --strict

@@ -45,7 +45,11 @@ scope (`feat(echo):`). Pull requests are squash-merged, so the PR title
 becomes the commit and follows the same format. Versions follow
 [semantic versioning](https://semver.org).
 
-A release is a `vX.Y.Z` tag on `main`. The release workflow builds and
+A release is a `vX.Y.Z` tag on `main`. The pull request that bumps the
+workspace version also raises the LV2 version of every plugin that changed
+since the previous release (`cargo xtask versions` lists them; see
+"Plugin versions" in `docs/DESIGN.md`): hosts keep the highest version of
+two copies of a plugin. The release workflow checks it, then builds and
 validates the bundles on x86_64 and aarch64, and publishes one archive per
 architecture with its `SHA256SUMS`. OpenRig's plugin store then points at
 those files.

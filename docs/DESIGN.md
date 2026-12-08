@@ -864,6 +864,34 @@ Cross builds for the Raspberry Pi 5 link against Debian bookworm's arm64
 glibc (2.36) (`scripts/aarch64-sysroot.sh`), so they can never require
 more than the image has.
 
+## Plugin versions
+
+Each plugin has its own LV2 version, `lv2:minorVersion` and
+`lv2:microVersion` (the major one is in the URI: a new major is a new
+plugin), declared in its `src/info.rs`. Hosts use it to choose between two
+copies of a plugin: lilv keeps the highest, and so do OpenRig, Ardour,
+Carla and jalv. OpenRig ships OpenRig FX built into its OS image and
+installs newer releases from its store, so a release that changes a plugin
+must raise its version, or the host may keep the older copy.
+
+- A release raises `microVersion` of every plugin that changed since the
+  previous release: its sources, LV2 library, ports or presets, or one of
+  the crates in every bundle (`orx-dsp`, `orx-simd`, `orx-plugin`,
+  `orx-lv2`). Tests, benches and goldens do not count.
+- A change of ports that saved presets notice raises `minorVersion`
+  instead, by two (odd minors mark unstable plugins) and `microVersion`
+  goes back to 0.
+- A new plugin starts at 0.2.0, the version of the suite's first plugins.
+- The plugins of one crate (mono and stereo) move together.
+
+`cargo xtask versions [BASE]` checks it against the previous release tag.
+CI runs it on every pull request, where it only notes the plugins that
+will need a bump while the workspace version is still the released one,
+and fails once the release is prepared (the workspace version moved on);
+the release workflow runs it before building, so a release cannot ship a
+changed plugin under an old version. Raise the versions in the pull
+request that bumps the workspace version.
+
 ## Validation pipeline
 
 `cargo xtask bundle [--target T] [--strict]`:

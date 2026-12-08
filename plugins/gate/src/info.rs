@@ -24,7 +24,7 @@ pub static GATE: PluginInfo = PluginInfo {
     name: "OR Gate",
     description: "Noise gate for high-gain rigs: opens above the threshold in a millisecond, holds, then fades over the decay once the signal falls 6 dB below the threshold (no chatter on fading notes). Bit-transparent while open. Zero latency.",
     class: Class::Gate,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

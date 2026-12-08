@@ -5,6 +5,7 @@
 //! cargo xtask validate [--strict] DIR.lv2...        validate assembled bundles
 //! cargo xtask vocab [--check]                       write (or compare) ns/openrig-view.ttl
 //! cargo xtask openrig-host OPENRIG_DIR               run the bundles in OpenRig's LV2 host
+//! cargo xtask versions [BASE]                        changed plugins have a higher LV2 version than in BASE
 //! ```
 //!
 //! Validation runs every check that applies: Turtle syntax (serdi), the
@@ -23,13 +24,14 @@ mod openrig;
 mod paths;
 mod report;
 mod validate;
+mod versions;
 
 use report::Report;
 use std::process::ExitCode;
 
 fn usage() -> ExitCode {
     eprintln!(
-        "usage:\n  cargo xtask bundle [--target TRIPLE] [--strict]\n  cargo xtask validate [--strict] DIR.lv2...\n  cargo xtask vocab [--check]\n  cargo xtask openrig-host OPENRIG_DIR"
+        "usage:\n  cargo xtask bundle [--target TRIPLE] [--strict]\n  cargo xtask validate [--strict] DIR.lv2...\n  cargo xtask vocab [--check]\n  cargo xtask openrig-host OPENRIG_DIR\n  cargo xtask versions [BASE]"
     );
     ExitCode::from(2)
 }
@@ -54,6 +56,7 @@ fn main() -> ExitCode {
             Some(dir) => openrig::run(std::path::Path::new(dir), &mut report),
             None => return usage(),
         },
+        Some("versions") => versions::run(args.get(1).map(String::as_str), &mut report),
         Some("vocab") => vocab(args.iter().any(|a| a == "--check"), &mut report),
         _ => return usage(),
     };

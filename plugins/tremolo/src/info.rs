@@ -131,7 +131,7 @@ pub static MONO: PluginInfo = PluginInfo {
     name: "OR Tremolo",
     description: DESCRIPTION,
     class: Class::Modulator,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
@@ -168,7 +168,7 @@ pub static STEREO: PluginInfo = PluginInfo {
     name: "OR Tremolo Stereo",
     description: "Stereo version of OR Tremolo, with an LFO phase spread between the channels and an equal-power auto-pan mode.",
     class: Class::Modulator,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

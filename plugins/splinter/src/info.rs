@@ -150,7 +150,7 @@ pub static SPLINTER: PluginInfo = PluginInfo {
     name: "OR Splinter",
     description: "Tempo-synced glitch for live playing. HOLD (a footswitch) captures a slice of 1/4 to 1/32 on the beat and repeats it, forward or backward, with a pitch step and a decay per repeat; or slows the tape to a stop and spins it back up. A rhythmic chop with metal and breakdown patterns, a bit and sample-rate crush, and a chaos amount for breakcore. Follows the host tempo and bar, or its own tempo.",
     class: Class::Delay,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
