@@ -17,6 +17,7 @@ pub mod delay;
 pub mod denormal;
 pub mod env;
 pub mod fdn;
+pub mod fft;
 pub mod filter;
 pub mod lfo;
 pub mod math;
@@ -27,6 +28,7 @@ pub mod pitch;
 pub mod reader;
 pub mod reverb;
 pub mod smooth;
+pub mod spectral;
 pub mod xfade;
 
 pub use denormal::FtzGuard;

@@ -185,6 +185,13 @@ pub const BUNDLES: &[BundleDef] = &[
         tests: &["orx-rotary"],
         plugins: &[Entry::of::<orx_rotary::Rotary>()],
     },
+    BundleDef {
+        name: "or-freeze",
+        package: "orx-freeze-lv2",
+        lib: "or_freeze",
+        tests: &["orx-freeze"],
+        plugins: &[Entry::of::<orx_freeze::Freeze>()],
+    },
 ];
 
 /// Every plugin of the suite

@@ -33,6 +33,7 @@ orx-whammy.workspace = true
 orx-splinter.workspace = true
 orx-ambient.workspace = true
 orx-rotary.workspace = true
+orx-freeze.workspace = true
 
 [lints]
 workspace = true

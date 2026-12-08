@@ -54,6 +54,8 @@ members = [
     "plugins/ambient/lv2",
     "plugins/rotary",
     "plugins/rotary/lv2",
+    "plugins/freeze",
+    "plugins/freeze/lv2",
     "apps/orx-run",
     "xtask",
 ]
@@ -98,6 +100,7 @@ orx-whammy = { path = "plugins/whammy" }
 orx-splinter = { path = "plugins/splinter" }
 orx-ambient = { path = "plugins/ambient" }
 orx-rotary = { path = "plugins/rotary" }
+orx-freeze = { path = "plugins/freeze" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

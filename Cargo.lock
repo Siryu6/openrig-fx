@@ -263,6 +263,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "orx-freeze"
+version = "0.3.0"
+dependencies = [
+ "orx-dsp",
+ "orx-lv2",
+ "orx-plugin",
+ "orx-test",
+]
+
+[[package]]
+name = "orx-freeze-lv2"
+version = "0.3.0"
+dependencies = [
+ "orx-freeze",
+ "orx-lv2",
+]
+
+[[package]]
 name = "orx-gate"
 version = "0.3.0"
 dependencies = [
@@ -476,6 +494,7 @@ dependencies = [
  "orx-envelope",
  "orx-eq",
  "orx-flanger",
+ "orx-freeze",
  "orx-gate",
  "orx-green-drive",
  "orx-hall",
