@@ -21,6 +21,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The release tags, for `cargo xtask versions`
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -34,6 +37,9 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo xtask vocab --check
+      # Plugins changed since the last release have a higher LV2 version
+      # (enforced once the workspace version moves on to the next release)
+      - run: cargo xtask versions
 
   msrv:
     name: Rust 1.90

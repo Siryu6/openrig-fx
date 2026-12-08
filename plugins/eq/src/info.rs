@@ -122,7 +122,7 @@ pub static PARAMETRIC: PluginInfo = PluginInfo {
     name: "OR EQ",
     description: "Parametric equaliser: low and high cut, low and high shelves and three bells, zero latency, smooth under automation. A host can draw its exact curve.",
     class: Class::ParaEq,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
@@ -231,7 +231,7 @@ pub static GRAPHIC: PluginInfo = PluginInfo {
     name: "OR Graphic EQ",
     description: "Seven-band graphic equaliser for guitar, one band per octave from 100 Hz to 6.4 kHz, with an output level. Zero latency; a host can draw its exact curve.",
     class: Class::Eq,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

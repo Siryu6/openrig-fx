@@ -53,7 +53,7 @@ pub static DROP: PluginInfo = PluginInfo {
     name: "OR Drop",
     description: "Down-tuning, octaves and momentary dives in the time domain: the input read from a delay line at the pitch ratio, spliced one detected period at a time with short crossfades, so the output is always the guitar's own waveform. Tight mode at 6 ms of latency, Quality mode at 14 ms for the lowest strings of extended-range guitars. The latency is reported to the host.",
     class: Class::Pitch,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

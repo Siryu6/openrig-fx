@@ -44,7 +44,7 @@ pub static COMP: PluginInfo = PluginInfo {
     name: "OR Comp",
     description: "Guitar compressor: threshold, ratio and soft knee in decibels, attack and release, makeup level and a blend for parallel compression, with a gain reduction meter. Zero latency.",
     class: Class::Compressor,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

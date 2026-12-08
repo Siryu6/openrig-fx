@@ -111,7 +111,7 @@ pub static ENVELOPE_FILTER: PluginInfo = PluginInfo {
     name: "OR Envelope Filter",
     description: "Envelope filter (auto-wah): an envelope follower on the playing sweeps a resonant low pass or band pass, up or down, so each note quacks as it is picked. Sensitivity, attack and release of the follower, the frequencies the sweep runs between, resonance, mix.",
     class: Class::Filter,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

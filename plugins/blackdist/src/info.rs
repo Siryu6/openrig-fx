@@ -58,7 +58,7 @@ pub static BLACK_DIST: PluginInfo = PluginInfo {
     name: "OR Black Dist",
     description: "A circuit model of the classic op-amp hard-clipping distortion: a high-gain op-amp stage with its gain-bandwidth and slew-rate limits, a choice of silicon, LED or no diodes to ground, the passive filter and the buffer, solved sample by sample at eight times the rate. Zero latency.",
     class: Class::Distortion,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

@@ -209,7 +209,7 @@ pub static MONO: PluginInfo = PluginInfo {
     name: "OR Echo",
     description: DESCRIPTION,
     class: Class::Delay,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
@@ -259,7 +259,7 @@ pub static STEREO: PluginInfo = PluginInfo {
     name: "OR Echo Stereo",
     description: "Stereo version of OR Echo: a line per channel, or ping-pong echoes alternating between the sides, with the modulation spread across them on analog and digital.",
     class: Class::Delay,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

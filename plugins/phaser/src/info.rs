@@ -149,7 +149,7 @@ pub static MONO: PluginInfo = PluginInfo {
     name: "OR Phaser",
     description: DESCRIPTION,
     class: Class::Phaser,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),
@@ -181,7 +181,7 @@ pub static STEREO: PluginInfo = PluginInfo {
     name: "OR Phaser Stereo",
     description: "Stereo version of OR Phaser: one phaser per channel, the right channel's LFO a set phase after the left's.",
     class: Class::Phaser,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

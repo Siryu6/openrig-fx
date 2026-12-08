@@ -151,6 +151,7 @@ of sound.
 cargo xtask bundle                 # test, build, assemble, validate
 cargo xtask bundle --strict        # same, and a check that cannot run fails (CI)
 cargo xtask validate DIR.lv2...    # validate assembled bundles
+cargo xtask versions               # changed plugins have a higher LV2 version than in the last release
 ```
 
 Bundles land in `<target>/bundles/<triple>/`, e.g.

@@ -58,7 +58,7 @@ pub static GREEN_DRIVE: PluginInfo = PluginInfo {
     name: "OR Green Drive",
     description: "A circuit model of the classic mid-hump op-amp overdrive: the diodes in the op-amp's feedback solved sample by sample at four times the rate, the 720 Hz gain leg, the tone network and the buffers, with three historic voicings, and a Tight high pass before the clipping for boosting high-gain amps. Zero latency.",
     class: Class::Distortion,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in", "In"),

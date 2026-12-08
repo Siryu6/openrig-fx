@@ -221,7 +221,7 @@ pub static SHIMMER: PluginInfo = PluginInfo {
     name: "OR Shimmer",
     description: "Shimmer reverb: a lush, modulated hall whose loop shifts part of the tail an octave up (or a fifth up, or an octave down) on every pass, so the notes rise into a choir of octaves as they fade. Decay in seconds, shimmer amount, tone, pre-delay, low cut, and a tail that rings out when bypassed.",
     class: Class::Reverb,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),
@@ -253,7 +253,7 @@ pub static SWELL: PluginInfo = PluginInfo {
     name: "OR Swell",
     description: "Swell reverb: after each picked note the reverb fades in slowly, without the attack, into an ambient pad; optionally the dry note swells too, like a volume pedal rolled up. Rise time, sensitivity, decay in seconds, tone, pre-delay, low cut, and a tail that rings out when bypassed.",
     class: Class::Reverb,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),

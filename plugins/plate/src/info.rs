@@ -127,7 +127,7 @@ pub static PLATE: PluginInfo = PluginInfo {
     name: "OR Plate",
     description: "Plate reverb: a dense, modulated figure-eight tank of all-pass and delay lines, with the decay set in seconds for the lows, the mids and the highs, pre-delay, filters on the reverb, freeze, and a tail that rings out when bypassed.",
     class: Class::Reverb,
-    version: Version::parse("0.2.0"),
+    version: Version::parse("0.2.1"),
     license: "GPL-3.0-or-later",
     ports: &[
         Port::audio_in("in_l", "In L"),
