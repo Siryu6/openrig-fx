@@ -236,6 +236,34 @@ OR Octaver is the octave pedal, two ways on one analysis:
 
 Cost at 48 kHz: about 78 ns a frame in Analog, 141 ns in Poly.
 
+OR Whammy is the expression-pedal bend of the classic whammy pedals, on
+the same shifter:
+
+- The pedal sets the shift between the heel and the toe intervals in
+  equal semitones (a quarter of the travel on a heel-0, toe-12 setting
+  is three semitones). Detune adds cents at the toe, so with both
+  intervals at 0 and a 50 % mix the pedal sweeps from unison into a
+  doubling. The bend follows the pedal through two one-pole lags in
+  series of the Glide time: a pedal thrown heel to toe, or the 128 steps
+  of a MIDI pedal, bends on an S-curve with no corner and no overshoot.
+- One shifter reaches an octave up (its largest ratio). Past it, two run
+  in series, the second on its own analysis of the first one's output,
+  each taking half the interval: two octaves up is two octaves at twice
+  the latency (12 ms in Tight). The mix's dry signal is the input
+  delayed by the whole chain, so blends stay in phase; at the heel with
+  no interval the output is the input delayed by the reported latency,
+  bit for bit, in every layout.
+- A change of mode, or across the octave between one and two shifters,
+  fades the output out over 10 ms, rebuilds, waits for the second
+  shifter's input to fill and fades back in: a setup change, not a
+  played one. Intervals, detune, mix and the pedal move without a gap.
+- Meters: the bend now (semitones, after the glide), the tracked note
+  and the tracking confidence. The view is the host's pitch view, its
+  shift read from the toe interval: a live bend needs a meter the view
+  can read (see the PR's notes for OpenRig).
+
+Cost at 48 kHz: about 78 ns a frame with one shifter, 150 ns with two.
+
 Reverb decay is set as a reverberation time and applied to every delay
 element of a feedback loop, all-passes included (`z⁻¹ → λ·z⁻¹`), so
 every mode decays at the set rate; the frequency-dependent part is a
@@ -612,7 +640,7 @@ both paths give the same per-lane results.
 
 The basic plugins (Echo, Plate, Spring, Hall, Shimmer, Swell, EQ, Drive,
 Gate, Comp, Tremolo, Chorus, Phaser, Vibe, Wah, Flanger, Envelope Filter,
-Rotary, Octaver) are
+Rotary, Octaver, Whammy) are
 versatile and neutral: they cover a wide range and sit in the host's
 own look. The signature plugins are circuit models with a character:
 the faithful circuit is the core, and one or two OpenRig touches give
